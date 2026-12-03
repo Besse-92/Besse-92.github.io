@@ -225,6 +225,9 @@
               <p class="example-note">Montants de l’exemple : ${esc(ENT.nom)}, ${esc(ENT.exercice)}, en milliers d’euros.${doc.exempleNote ? " " + esc(doc.exempleNote) : ""}</p>
             </header>
 
+            ${doc.explications ? explicationsHTML(doc) : ""}
+            ${doc.simulateur === "emprunt" ? simulateurHTML() : ""}
+
             ${doc.tableau ? tableauHTML(doc.tableau) : `
               <div class="statement${cols.length > 1 ? " cols-2" : ""}">
                 ${cols.map((c) => `
@@ -239,8 +242,9 @@
           <aside class="panel" id="panel" aria-live="polite"></aside>
         </div>`;
 
+      if (doc.simulateur === "emprunt") setupSimulateur();
       app.querySelector(".doc-main").addEventListener("click", (e) => {
-        const row = e.target.closest(".row[data-p]");
+        const row = e.target.closest("[data-p]");
         if (!row) return;
         const p = row.dataset.p;
         const selected = (location.hash.split("/")[3] || "") === p;
@@ -253,6 +257,108 @@
 
     select(doc, POSTES[posteId] ? posteId : null);
   }
+
+  /* ---------- Tableau d'emprunt : explications et simulateur ---------- */
+  function explicationsHTML(doc) {
+    return `<section class="explain">
+      <h2>Les modalités de remboursement</h2>
+      <dl>
+        ${doc.explications.map(([id, texte]) => `
+          <dt><button type="button" class="link" data-p="${id}">${esc(POSTES[id].nom)}</button></dt>
+          <dd>${esc(texte)}</dd>`).join("")}
+      </dl>
+    </section>`;
+  }
+
+  const sim = { montant: 500000, taux: 4, duree: 5, mode: "annuite", freq: 1 };
+  let simText = {};
+  const eur = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const euro = (v) => eur.format(Math.abs(v) < 0.005 ? 0 : v) + " €";
+
+  function simulateurHTML() {
+    const E = window.Emprunt;
+    return `<section class="sim">
+      <h2>Simulateur de l’exemple</h2>
+      <p class="sim-intro">Modifiez la modalité, le montant, le taux ou la durée : le tableau d’emprunt se recalcule immédiatement. Les valeurs proposées au départ correspondent aux 500 k€ empruntés par la ${esc(ENT.nom)} pendant l’exercice.</p>
+      <div class="sim-controls">
+        <label>Modalité de remboursement
+          <select id="sim-mode">${Object.entries(E.MODES).map(([k, v]) => `<option value="${k}" ${k === sim.mode ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+        </label>
+        <label>Montant emprunté (€)
+          <input id="sim-montant" type="number" min="100" max="1000000000" step="1000" value="${sim.montant}">
+        </label>
+        <label>Taux d’intérêt annuel (%)
+          <input id="sim-taux" type="number" min="0" max="50" step="0.05" value="${sim.taux}">
+        </label>
+        <label>Durée (années)
+          <input id="sim-duree" type="number" min="1" max="40" step="1" value="${sim.duree}">
+        </label>
+        <label>Périodicité des échéances
+          <select id="sim-freq">${Object.entries(E.PERIODICITES).map(([k, v]) => `<option value="${k}" ${+k === sim.freq ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+        </label>
+      </div>
+      <p class="sim-error" id="sim-error" hidden>Vérifiez les paramètres : le montant doit être positif, le taux compris entre 0 et 50 %, la durée entre 1 et 40 ans.</p>
+      <div id="sim-table" class="table-wrap"></div>
+    </section>`;
+  }
+
+  function setupSimulateur() {
+    ["sim-mode", "sim-montant", "sim-taux", "sim-duree", "sim-freq"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", updateSimulateur));
+    updateSimulateur();
+  }
+
+  function updateSimulateur() {
+    const E = window.Emprunt;
+    const montant = parseFloat(document.getElementById("sim-montant").value);
+    const taux = parseFloat(document.getElementById("sim-taux").value);
+    const duree = parseInt(document.getElementById("sim-duree").value, 10);
+    const ok = montant > 0 && taux >= 0 && taux <= 50 && duree >= 1 && duree <= 40;
+    document.getElementById("sim-error").hidden = ok;
+    const box = document.getElementById("sim-table");
+    if (!ok) { box.innerHTML = ""; return; }
+    Object.assign(sim, { montant, taux, duree, mode: document.getElementById("sim-mode").value, freq: +document.getElementById("sim-freq").value });
+
+    const t = E.tableau(sim.montant, sim.taux, sim.duree, sim.mode, sim.freq);
+    const per = { 1: "Année", 2: "Semestre", 4: "Trimestre", 12: "Mois" }[sim.freq];
+    const nomAnnuite = sim.freq === 12 ? "Mensualité" : sim.freq === 1 ? "Annuité" : "Échéance";
+    const th = (id, label) => `<th><button type="button" class="link" data-p="${id}">${label}</button></th>`;
+    box.innerHTML = `<table class="sim-table">
+      <thead><tr><th>${per}</th>${th("crd_debut", "Capital dû en début")}${th("interets_emprunt", "Intérêts")}${th("amortissement_emprunt", "Amortissement")}${th("annuite_emprunt", nomAnnuite)}${th("crd_fin", "Capital dû en fin")}</tr></thead>
+      <tbody>${t.lignes.map((l) => `<tr><td>${l.periode}</td><td>${euro(l.debut)}</td><td>${euro(l.interets)}</td><td>${euro(l.amort)}</td><td>${euro(l.annuite)}</td><td>${euro(l.fin)}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>Total</td><td></td><td>${euro(t.totalInterets)}</td><td>${euro(sim.montant)}</td><td>${euro(t.totalAnnuites)}</td><td></td></tr></tfoot>
+    </table>`;
+
+    const tauxTxt = sim.freq === 1 ? `${nf2s(sim.taux)} % par an`
+      : `${nf2s(sim.taux)} % par an, soit ${nf4s(t.tauxPeriode)} % par ${per.toLowerCase()}`;
+    simText = {
+      montant_emprunte: euro(sim.montant),
+      taux_interet: tauxTxt,
+      duree_emprunt: `${sim.duree} an${sim.duree > 1 ? "s" : ""}, soit ${t.n} échéance${t.n > 1 ? "s" : ""}`,
+      emprunt_annuites_constantes: sim.mode === "annuite" ? "Modalité retenue" : "",
+      emprunt_amortissement_constant: sim.mode === "amortissement" ? "Modalité retenue" : "",
+      emprunt_in_fine: sim.mode === "infine" ? "Modalité retenue" : "",
+      crd_debut: "Première échéance : " + euro(t.lignes[0].debut),
+      interets_emprunt: "Première échéance : " + euro(t.lignes[0].interets),
+      amortissement_emprunt: "Première échéance : " + euro(t.lignes[0].amort),
+      annuite_emprunt: (t.annuiteConstante !== null ? "Constante : " : "Première échéance : ") + euro(t.lignes[0].annuite),
+      crd_fin: "Première échéance : " + euro(t.lignes[0].fin),
+      cout_total_credit: euro(t.totalInterets),
+      total_annuites: euro(t.totalAnnuites)
+    };
+    const short = { emprunt_annuites_constantes: "retenue", emprunt_amortissement_constant: "retenue", emprunt_in_fine: "retenue" };
+    app.querySelectorAll(".row[data-p]").forEach((r) => {
+      const v = r.querySelector(".row-value");
+      const id = r.dataset.p;
+      if (!v || !(id in simText)) return;
+      v.textContent = short[id] ? (simText[id] ? "Modalité retenue" : "") : simText[id].replace("Première échéance : ", "");
+      v.classList.toggle("is-text", !!short[id] || id === "taux_interet" || id === "duree_emprunt");
+    });
+    const amt = document.querySelector("[data-sim-amount]");
+    if (amt) amt.textContent = simText[amt.dataset.simAmount] || "";
+  }
+  const nf2s = (x) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(x);
+  const nf4s = (x) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 4 }).format(x);
 
   function select(doc, posteId) {
     const related = new Set(posteId ? (POSTES[posteId].relations || []).map((r) => r[0]) : []);
@@ -290,7 +396,9 @@
     const p = POSTES[id];
     const line = firstLine(doc, id);
     let amount = "";
-    if (line) {
+    if (doc.simulateur) {
+      amount = simText[id] ? `<div class="amount" data-sim-amount="${id}">${simText[id]}</div>` : "";
+    } else if (line) {
       if (Array.isArray(line.v)) {
         const heads = doc.tableau.entetes;
         amount = `<div class="amount amount-series">${line.v.map((v, i) => v === null ? "" : `${esc(heads[i])} : ${fmt(v, line.f)}`).filter(Boolean).join("<br>")}</div>`;
@@ -461,6 +569,11 @@
             <button type="button" class="btn" id="x-none">Tout désélectionner</button>
             <button type="button" class="btn btn-primary" id="x-reset">Réinitialiser l’exercice</button>
           </div>
+          <div class="x-actions">
+            <button type="button" class="btn" id="x-export">Exporter l’énoncé vers Excel</button>
+            <button type="button" class="btn" id="x-export-corr">Exporter l’énoncé et la correction vers Excel</button>
+          </div>
+          <p class="x-export-note" id="x-export-note" aria-live="polite"></p>
         </fieldset>
 
         <article id="x-enonce" class="x-enonce"></article>
@@ -492,7 +605,16 @@
     };
     document.getElementById("x-all").addEventListener("click", () => setAll(true));
     document.getElementById("x-none").addEventListener("click", () => setAll(false));
+    const exporter = (avecCorrection) => {
+      const note = document.getElementById("x-export-note");
+      if (!exDocs.size) { note.textContent = "Sélectionnez au moins un document avant d’exporter."; return; }
+      const nom = window.ExerciceEngine.exportExcel(EX[exIndex], [...exDocs], exIndex + 1, EX.length, avecCorrection);
+      note.textContent = `Fichier téléchargé : ${nom}` + (avecCorrection ? " (une feuille pour l’énoncé, puis une feuille de correction par document)." : ".");
+    };
+    document.getElementById("x-export").addEventListener("click", () => exporter(false));
+    document.getElementById("x-export-corr").addEventListener("click", () => exporter(true));
     document.getElementById("x-reset").addEventListener("click", () => {
+      document.getElementById("x-export-note").textContent = "";
       exIndex = (exIndex + 1) % EX.length;
       showCorrection = false;
       applyCorrection();

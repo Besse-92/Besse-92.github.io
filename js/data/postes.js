@@ -1718,5 +1718,169 @@ window.POSTES = {
       ["total_actif_circ", "Placé au numérateur du ratio."],
       ["dettes_fournisseurs", "Principale dette à court terme."]
     ]
+  },
+
+  /* ======================= TABLEAU D'EMPRUNT ======================= */
+
+  montant_emprunte: {
+    nom: "Montant emprunté (capital initial)",
+    definition: "Somme mise à disposition par le prêteur à la signature du contrat. C’est le capital que l’entreprise devra rembourser, en plus des intérêts.",
+    exemple: "Avec les paramètres par défaut : 500 000 €, qui correspondent aux 500 k€ d’emprunts souscrits par la Société Exemple SA pendant l’exercice.",
+    objectif: "Financer un investissement ou un besoin durable sans mobiliser les fonds propres.",
+    relations: [
+      ["emissions_emprunts", "L’encaissement du capital emprunté figure dans les flux de financement."],
+      ["dettes_financieres", "Le capital restant dû est inscrit au passif du bilan."],
+      ["crd_debut", "Le capital restant dû de la première période est égal au montant emprunté."]
+    ]
+  },
+
+  taux_interet: {
+    nom: "Taux d’intérêt",
+    definition: "Rémunération du prêteur, exprimée en pourcentage annuel du capital restant dû. Pour des remboursements semestriels, trimestriels ou mensuels, on utilise ici le taux proportionnel : taux annuel divisé par le nombre de périodes dans l’année.",
+    formule: "Taux par période = Taux annuel ÷ Nombre de périodes par an",
+    exemple: "Avec les paramètres par défaut : 4 % par an ; en remboursement mensuel, le taux serait de 4 % ÷ 12 = 0,333 % par mois.",
+    objectif: "Déterminer le coût du financement. Il se compare à la rentabilité économique pour juger l’intérêt de s’endetter (effet de levier).",
+    relations: [
+      ["interets_emprunt", "Les intérêts de chaque période sont calculés avec ce taux."],
+      ["rentabilite_financiere", "L’effet de levier dépend de l’écart entre rentabilité économique et taux d’intérêt."]
+    ]
+  },
+
+  duree_emprunt: {
+    nom: "Durée de l’emprunt",
+    definition: "Nombre d’années pendant lesquelles l’emprunt est remboursé. Multipliée par le nombre de périodes par an, elle donne le nombre d’échéances.",
+    formule: "Nombre d’échéances = Durée en années × Nombre de périodes par an",
+    exemple: "Avec les paramètres par défaut : 5 ans en remboursement annuel, soit 5 échéances.",
+    objectif: "Adapter le rythme de remboursement à la durée de vie de l’investissement financé et à la capacité de remboursement de l’entreprise.",
+    relations: [
+      ["capacite_remboursement", "Les banques comparent la dette à la CAF : une durée longue allège les échéances."],
+      ["cout_total_credit", "Plus la durée est longue, plus le total des intérêts est élevé."]
+    ]
+  },
+
+  emprunt_annuites_constantes: {
+    nom: "Remboursement par annuités constantes",
+    definition: "L’entreprise verse la même somme à chaque échéance. Au début, l’annuité contient surtout des intérêts ; au fil du temps, la part de capital remboursé augmente pendant que les intérêts diminuent. C’est la modalité la plus courante pour les prêts bancaires.",
+    formule: "Annuité = C × i ÷ (1 − (1 + i)⁻ⁿ)\nIntérêts = Capital restant dû × i\nAmortissement = Annuité − Intérêts",
+    exemple: "Avec les paramètres par défaut : 500 000 × 0,04 ÷ (1 − 1,04⁻⁵) = 112 313,56 € par an ; coût total des intérêts 61 567,78 €.",
+    objectif: "Offrir des échéances régulières et prévisibles, faciles à intégrer dans un budget de trésorerie.",
+    relations: [
+      ["annuite_emprunt", "L’annuité est identique à chaque période."],
+      ["amortissement_emprunt", "L’amortissement augmente à chaque période."],
+      ["emprunt_amortissement_constant", "Coûte un peu plus d’intérêts que les amortissements constants, car le capital est remboursé plus lentement au début."]
+    ]
+  },
+
+  emprunt_amortissement_constant: {
+    nom: "Remboursement par amortissements constants",
+    definition: "L’entreprise rembourse la même part de capital à chaque échéance. Les intérêts, calculés sur un capital restant dû qui diminue, baissent régulièrement : les annuités sont donc décroissantes.",
+    formule: "Amortissement = C ÷ n\nIntérêts = Capital restant dû × i\nAnnuité = Amortissement + Intérêts",
+    exemple: "Avec les paramètres par défaut : 100 000 € remboursés chaque année ; la première annuité vaut 120 000 €, la dernière 104 000 € ; coût total des intérêts 60 000 €.",
+    objectif: "Réduire rapidement l’endettement et le coût total du crédit, au prix d’échéances élevées au début du prêt.",
+    relations: [
+      ["amortissement_emprunt", "L’amortissement est identique à chaque période."],
+      ["annuite_emprunt", "Les annuités diminuent à chaque période."],
+      ["emprunt_annuites_constantes", "Modalité la moins coûteuse des deux en intérêts."]
+    ]
+  },
+
+  emprunt_in_fine: {
+    nom: "Remboursement in fine",
+    definition: "L’entreprise ne paie que les intérêts pendant toute la durée du prêt et rembourse la totalité du capital à la dernière échéance.",
+    formule: "Intérêts = C × i à chaque période\nAmortissement = 0, sauf à la dernière échéance où il est égal à C",
+    exemple: "Avec les paramètres par défaut : 20 000 € d’intérêts par an, puis 520 000 € la cinquième année ; coût total des intérêts 100 000 €.",
+    objectif: "Préserver la trésorerie pendant la durée du prêt, par exemple lorsque l’investissement financé ne produira ses flux qu’à terme ou sera revendu. C’est la modalité la plus coûteuse en intérêts et la plus risquée, car tout le capital est dû en une fois.",
+    relations: [
+      ["interets_emprunt", "Les intérêts restent constants puisque le capital restant dû ne baisse pas."],
+      ["cout_total_credit", "Coût total le plus élevé des trois modalités."],
+      ["remboursements_emprunts", "Aucun remboursement de capital avant la dernière année."]
+    ]
+  },
+
+  crd_debut: {
+    nom: "Capital restant dû en début de période",
+    definition: "Partie du capital emprunté qui n’a pas encore été remboursée au début de l’échéance. C’est sur ce montant que sont calculés les intérêts de la période.",
+    formule: "Capital restant dû en début de période = Capital restant dû en fin de période précédente",
+    exemple: "Avec les paramètres par défaut, en annuités constantes : 500 000 € la première année, 407 686,44 € la deuxième.",
+    objectif: "Servir de base au calcul des intérêts.",
+    relations: [
+      ["interets_emprunt", "Les intérêts sont égaux au capital restant dû multiplié par le taux."],
+      ["crd_fin", "Le capital restant dû en fin de période devient celui du début de la période suivante."]
+    ]
+  },
+
+  interets_emprunt: {
+    nom: "Intérêts de la période",
+    definition: "Rémunération versée au prêteur pour la période. Ils constituent une charge financière au compte de résultat et sont déductibles du résultat imposable.",
+    formule: "Intérêts = Capital restant dû en début de période × Taux par période",
+    exemple: "Avec les paramètres par défaut : 500 000 × 4 % = 20 000 € la première année, quelle que soit la modalité.",
+    objectif: "Mesurer le coût du financement pour chaque période.",
+    relations: [
+      ["charges_financieres", "Les intérêts sont comptabilisés en charges financières."],
+      ["crd_debut", "Calculés sur le capital restant dû."],
+      ["cout_total_credit", "Leur somme forme le coût total du crédit."]
+    ]
+  },
+
+  amortissement_emprunt: {
+    nom: "Amortissement de l’emprunt (capital remboursé)",
+    definition: "Part de l’échéance qui rembourse le capital. Ce n’est pas une charge : elle diminue la dette au passif du bilan. Attention à ne pas la confondre avec l’amortissement d’une immobilisation.",
+    formule: "Amortissement = Annuité − Intérêts",
+    exemple: "Avec les paramètres par défaut, en annuités constantes : 112 313,56 − 20 000 = 92 313,56 € la première année.",
+    objectif: "Suivre le rythme de désendettement.",
+    relations: [
+      ["remboursements_emprunts", "Figure dans les remboursements d’emprunts du tableau de financement et du tableau des flux."],
+      ["dettes_financieres", "Diminue les dettes financières du bilan."],
+      ["crd_fin", "Capital restant dû en fin de période = début − amortissement."]
+    ]
+  },
+
+  annuite_emprunt: {
+    nom: "Annuité (échéance)",
+    definition: "Somme totale versée au prêteur à chaque échéance : intérêts et remboursement de capital. On parle d’annuité pour une échéance annuelle, de mensualité pour une échéance mensuelle.",
+    formule: "Annuité = Intérêts + Amortissement",
+    exemple: "Avec les paramètres par défaut : 112 313,56 € par an en annuités constantes.",
+    objectif: "Connaître le décaissement réel à prévoir dans le budget de trésorerie.",
+    relations: [
+      ["interets_emprunt", "Première composante de l’annuité."],
+      ["amortissement_emprunt", "Seconde composante de l’annuité."],
+      ["flux_financement", "Les remboursements de capital et les intérêts pèsent sur la trésorerie."]
+    ]
+  },
+
+  crd_fin: {
+    nom: "Capital restant dû en fin de période",
+    definition: "Capital qui reste à rembourser après l’échéance. Il est nul après la dernière échéance.",
+    formule: "Capital restant dû en fin de période = Capital restant dû en début de période − Amortissement",
+    exemple: "Avec les paramètres par défaut, en annuités constantes : 500 000 − 92 313,56 = 407 686,44 € à la fin de la première année.",
+    objectif: "Indiquer la dette envers le prêteur à chaque date ; c’est le montant inscrit au bilan.",
+    relations: [
+      ["dettes_financieres", "Montant de l’emprunt inscrit au passif à la clôture."],
+      ["crd_debut", "Devient le capital restant dû du début de la période suivante."]
+    ]
+  },
+
+  cout_total_credit: {
+    nom: "Coût total du crédit",
+    definition: "Somme de tous les intérêts payés sur la durée de l’emprunt (hors frais de dossier et assurance).",
+    formule: "Coût total du crédit = Σ Intérêts = Total des annuités − Montant emprunté",
+    exemple: "Avec les paramètres par défaut : 61 567,78 € en annuités constantes, 60 000 € en amortissements constants et 100 000 € in fine.",
+    objectif: "Comparer le coût de différentes offres de financement ou de différentes modalités de remboursement.",
+    relations: [
+      ["interets_emprunt", "Somme des intérêts de toutes les périodes."],
+      ["total_annuites", "Total des annuités − montant emprunté."]
+    ]
+  },
+
+  total_annuites: {
+    nom: "Total des annuités versées",
+    definition: "Montant total décaissé au profit du prêteur sur toute la durée de l’emprunt.",
+    formule: "Total des annuités = Montant emprunté + Coût total du crédit",
+    exemple: "Avec les paramètres par défaut, en annuités constantes : 5 × 112 313,56 = 561 567,78 €.",
+    objectif: "Mesurer l’effort de trésorerie total que représente l’emprunt.",
+    relations: [
+      ["cout_total_credit", "Total des annuités − capital emprunté."],
+      ["montant_emprunte", "Composante du total."]
+    ]
   }
 };

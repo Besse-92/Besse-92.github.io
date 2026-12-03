@@ -22,8 +22,8 @@ window.DOCUMENTS = [
     tag: "BL",
     groupe: "États financiers de synthèse",
     titre: "Bilan comptable",
-    sousTitre: "La photographie du patrimoine à la clôture",
-    description: "Le bilan recense ce que l’entreprise possède ou contrôle (l’actif) et la manière dont ces emplois sont financés (le passif). Il est établi à une date précise : la clôture de l’exercice. Par construction, total actif = total passif.",
+    sousTitre: "La photographie du patrimoine à un instant t",
+    description: "Le bilan recense ce que l’entreprise possède ou contrôle (l’actif) et la manière dont ces emplois sont financés (le passif). C’est une photographie du patrimoine à un instant t : il peut être établi à n’importe quelle date, mais il l’est obligatoirement à la clôture de chaque exercice pour les comptes annuels. Par construction, total actif = total passif.",
     colonnes: [
       {
         titre: "Actif",
@@ -385,7 +385,7 @@ window.DOCUMENTS = [
   {
     id: "immobilisations",
     tag: "IMM",
-    groupe: "Investissement",
+    groupe: "Investissement et financement",
     titre: "Tableau des immobilisations et des amortissements",
     sousTitre: "Le suivi des investissements de l’exercice",
     description: "Ce tableau (annexe des comptes annuels) retrace les mouvements de l’actif immobilisé : valeurs brutes à l’ouverture, acquisitions, cessions, puis amortissements cumulés. Il fait le lien entre l’investissement, la dotation du compte de résultat et la valeur nette du bilan.",
@@ -416,7 +416,7 @@ window.DOCUMENTS = [
   {
     id: "projet-investissement",
     tag: "INV",
-    groupe: "Investissement",
+    groupe: "Investissement et financement",
     titre: "Tableau d’un projet d’investissement",
     sousTitre: "Flux prévisionnels, VAN, TRI et délai de récupération",
     description: "Pour décider d’investir, on construit un tableau des flux de trésorerie prévisionnels du projet sur sa durée de vie, puis on les actualise au coût du capital pour calculer la VAN, le TRI et le délai de récupération.",
@@ -448,6 +448,49 @@ window.DOCUMENTS = [
         { p: "indice_profitabilite", v: 1.31, f: "x" },
         { p: "drci", v: 3.92, f: "ans" }
       ]}
+    ]
+  },
+
+  /* ---------------------------------------------------------------------- */
+  {
+    id: "tableau-emprunt",
+    tag: "EMP",
+    groupe: "Investissement et financement",
+    titre: "Tableau d’emprunt",
+    sousTitre: "Intérêts, remboursements et capital restant dû, échéance par échéance",
+    description: "Le tableau d’emprunt, ou tableau d’amortissement, détaille pour chaque échéance la part d’intérêts, la part de capital remboursé et le capital qui reste dû. Il dépend de quatre éléments : le montant emprunté, le taux d’intérêt, la durée et la modalité de remboursement.",
+    simulateur: "emprunt",
+    explications: [
+      ["emprunt_annuites_constantes", "L’entreprise paie la même somme à chaque échéance. La part d’intérêts diminue et la part de capital remboursé augmente au fil du temps. C’est la formule la plus répandue, car elle facilite la gestion de la trésorerie."],
+      ["emprunt_amortissement_constant", "L’entreprise rembourse la même part de capital à chaque échéance. Les intérêts baissent avec le capital restant dû, donc les échéances diminuent. Les premières échéances sont lourdes, mais le coût total est le plus faible."],
+      ["emprunt_in_fine", "L’entreprise ne paie que les intérêts pendant toute la durée du prêt et rembourse tout le capital à la dernière échéance. La trésorerie est préservée pendant le prêt, mais le coût total est le plus élevé et la dernière échéance est très importante."]
+    ],
+    colonnes: [
+      {
+        sections: [
+          { titre: "Paramètres de l’emprunt", lignes: [
+            { p: "montant_emprunte", v: null },
+            { p: "taux_interet", v: null },
+            { p: "duree_emprunt", v: null }
+          ]},
+          { titre: "Modalités de remboursement", lignes: [
+            { p: "emprunt_annuites_constantes", v: null },
+            { p: "emprunt_amortissement_constant", v: null },
+            { p: "emprunt_in_fine", v: null }
+          ]},
+          { titre: "Colonnes du tableau d’emprunt", lignes: [
+            { p: "crd_debut", v: null },
+            { p: "interets_emprunt", v: null },
+            { p: "amortissement_emprunt", v: null },
+            { p: "annuite_emprunt", v: null },
+            { p: "crd_fin", v: null }
+          ]},
+          { titre: "Synthèse", lignes: [
+            { p: "cout_total_credit", v: null, t: "st" },
+            { p: "total_annuites", v: null, t: "total" }
+          ]}
+        ]
+      }
     ]
   },
 

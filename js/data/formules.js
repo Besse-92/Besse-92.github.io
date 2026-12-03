@@ -8,7 +8,7 @@
 window.FORMULES = [
   { nom: "Annuité constante d’emprunt", categorie: "Mathématiques financières",
     formule: "a = C × i ÷ (1 − (1 + i)⁻ⁿ)",
-    note: "Montant de chaque échéance (intérêts + remboursement) d’un emprunt C au taux i sur n périodes." },
+    note: "Montant de chaque échéance (intérêts + remboursement) d’un emprunt C au taux i sur n périodes.", poste: "emprunt_annuites_constantes" },
   { nom: "Bénéfice par action (BPA)", categorie: "Bourse et valorisation",
     formule: "BPA = Résultat net ÷ Nombre d’actions",
     note: "Part du résultat revenant à chaque action.", poste: "resultat_net" },
