@@ -23,7 +23,13 @@ Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel héb
   plan comptable, circuit comptable, exemple complet jusqu’au bilan, principes comptables) et
   8 modules d’écritures courantes (TVA, achats et charges, ventes et produits, immobilisations,
   salaires, capitaux et emprunts, stocks, fin d’exercice). Chaque écriture a son schéma comptable
-  vierge et un exemple chiffré différent. Comptes du PCG applicable depuis 2025 (règlement ANC 2022-06).
+  vierge et un exemple chiffré différent. Intitulés et numéros conformes au plan de comptes officiel.
+- Onglet PCG : le plan de comptes officiel (règlement ANC n° 2014-03, version consolidée au
+  1er janvier 2026), soit 829 comptes extraits du texte publié par l’ANC, dont 403 facultatifs.
+  Arborescence dépliable, recherche par numéro ou intitulé, filtre par classe, affichage du plan
+  minimal seul, fiche par compte (lecture du numéro, fonctionnement, subdivisions, écritures du
+  module Comptabilité qui l’utilisent, poste des documents qu’il alimente). Les numéros de compte
+  des écritures du module Comptabilité renvoient vers leur fiche.
 - Onglet Formules : ~120 formules triées par ordre alphabétique, index A–Z et recherche.
 - Les documents s’affichent sans montants. Le bouton EXEMPLE (en bas à droite) affiche les chiffres
   d’une entreprise fictive, qui concordent d’un document à l’autre.
@@ -36,7 +42,8 @@ Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel héb
     js/data/postes.js        fiches des postes
     js/data/formules.js      formules complémentaires
     js/data/exercices.js     données des 10 énoncés
-    js/data/comptabilite.js  cours de comptabilité, comptes du PCG et écritures
+    js/data/comptabilite.js  cours de comptabilité et écritures
+    js/data/pcg.js           plan de comptes officiel (ANC, 1er janvier 2026)
     js/exercices.js          calcul des documents, énoncés, corrections et export
     js/emprunt.js            calcul des tableaux d’emprunt
     js/xlsx.js               génération des fichiers Excel, sans dépendance

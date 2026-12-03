@@ -1,97 +1,20 @@
 /* ==========================================================================
    Module Comptabilité
-   COMPTES : intitulés du plan comptable général (version applicable depuis
-   le 1er janvier 2025, règlement ANC 2022-06) utilisés dans le module.
+   COMPTES : intitulés des subdivisions absentes de la liste officielle
+   (les autres intitulés sont lus dans window.PCG).
    COMPTA  : liste des modules. Le premier (« principes ») est un cours rédigé
    en sections ; les suivants regroupent les écritures courantes.
 
    Une écriture d'exemple : { date, libelle, lignes: [[compte, débit, crédit]] }
    Un schéma vierge      : liste d'écritures, chacune liste de [sens, compte]
    ========================================================================== */
+// Les intitulés proviennent du plan de comptes officiel (js/data/pcg.js).
+// Seules figurent ici les subdivisions que le PCG laisse créer « selon la même
+// ventilation » que le compte de rang supérieur et qu'il ne liste pas.
 window.COMPTES = {
-  "101": "Capital",
-  "1013": "Capital souscrit, appelé, versé",
-  "1061": "Réserve légale",
-  "1068": "Autres réserves",
-  "120": "Résultat de l’exercice (bénéfice)",
-  "1511": "Provisions pour litiges",
-  "164": "Emprunts auprès des établissements de crédit",
-  "1688": "Intérêts courus sur emprunts",
-  "2135": "Installations générales, agencements des constructions",
-  "2154": "Matériel industriel",
-  "2182": "Matériel de transport",
-  "2183": "Matériel de bureau et matériel informatique",
   "28182": "Amortissements du matériel de transport",
-  "28183": "Amortissements du matériel de bureau et informatique",
-  "31": "Stocks de matières premières",
-  "355": "Stocks de produits finis",
-  "37": "Stocks de marchandises",
-  "397": "Dépréciations des stocks de marchandises",
-  "401": "Fournisseurs",
-  "404": "Fournisseurs d’immobilisations",
-  "408": "Fournisseurs, factures non parvenues",
-  "411": "Clients",
-  "416": "Clients douteux ou litigieux",
-  "418": "Clients, produits non encore facturés",
-  "4191": "Clients, avances et acomptes reçus sur commandes",
-  "421": "Personnel, rémunérations dues",
-  "425": "Personnel, avances et acomptes",
-  "4282": "Dettes provisionnées pour congés à payer",
-  "431": "Sécurité sociale",
-  "437": "Autres organismes sociaux",
-  "4382": "Charges sociales sur congés à payer",
-  "4421": "Prélèvement à la source (impôt sur le revenu)",
-  "444": "État, impôt sur les bénéfices",
-  "4452": "TVA due intracommunautaire",
-  "44551": "TVA à décaisser",
-  "44562": "TVA déductible sur immobilisations",
-  "44566": "TVA déductible sur autres biens et services",
-  "44567": "Crédit de TVA à reporter",
-  "44571": "TVA collectée",
-  "44586": "TVA sur factures non parvenues",
-  "44587": "TVA sur factures à établir",
-  "455": "Associés, comptes courants",
-  "4561": "Associés, comptes d’apport en société",
-  "457": "Associés, dividendes à payer",
-  "462": "Créances sur cessions d’immobilisations",
-  "486": "Charges constatées d’avance",
-  "487": "Produits constatés d’avance",
-  "491": "Dépréciations des comptes clients",
-  "512": "Banques",
-  "530": "Caisse",
-  "580": "Virements internes",
-  "601": "Achats stockés, matières premières",
-  "6031": "Variation des stocks de matières premières",
-  "6037": "Variation des stocks de marchandises",
-  "6061": "Fournitures non stockables (eau, énergie)",
-  "6064": "Fournitures administratives",
-  "607": "Achats de marchandises",
-  "6097": "Rabais, remises et ristournes obtenus sur achats de marchandises",
-  "6132": "Locations immobilières",
-  "616": "Primes d’assurances",
-  "6226": "Honoraires",
-  "627": "Services bancaires et assimilés",
-  "63511": "Cotisation foncière des entreprises",
-  "641": "Rémunérations du personnel",
-  "645": "Charges de sécurité sociale et de prévoyance",
-  "654": "Pertes sur créances irrécouvrables",
-  "657": "Valeurs comptables des immobilisations incorporelles et corporelles cédées",
-  "6611": "Intérêts des emprunts et dettes",
-  "665": "Escomptes accordés",
-  "6811": "Dotations aux amortissements des immobilisations incorporelles et corporelles",
-  "6815": "Dotations aux provisions d’exploitation",
-  "6817": "Dotations aux dépréciations des actifs circulants",
-  "695": "Impôts sur les bénéfices",
-  "701": "Ventes de produits finis",
-  "706": "Prestations de services",
-  "707": "Ventes de marchandises",
-  "7085": "Ports et frais accessoires facturés",
-  "709": "Rabais, remises et ristournes accordés par l’entreprise",
-  "7135": "Variation des stocks de produits",
-  "722": "Production immobilisée, immobilisations corporelles",
-  "757": "Produits des cessions d’immobilisations incorporelles et corporelles",
-  "765": "Escomptes obtenus",
-  "7817": "Reprises sur dépréciations des actifs circulants"
+  "28183": "Amortissements du matériel de bureau et matériel informatique",
+  "6097": "Rabais, remises et ristournes obtenus sur achats de marchandises"
 };
 
 window.COMPTA = [
@@ -206,7 +129,7 @@ window.COMPTA = [
             ["2", "Comptes d’immobilisations : biens et droits destinés à rester durablement dans l’entreprise", "Actif du bilan", "2154 Matériel industriel, 2182 Matériel de transport"],
             ["3", "Comptes de stocks et en-cours", "Actif du bilan", "31 Matières premières, 355 Produits finis, 37 Marchandises"],
             ["4", "Comptes de tiers : clients, fournisseurs, personnel, organismes sociaux, État, associés", "Actif ou passif selon le solde", "401 Fournisseurs, 411 Clients, 421 Personnel, 44571 TVA collectée"],
-            ["5", "Comptes financiers : banques, caisse, placements de trésorerie", "Actif du bilan, ou passif en cas de découvert", "512 Banques, 530 Caisse"],
+            ["5", "Comptes financiers : banques, caisse, placements de trésorerie", "Actif du bilan, ou passif en cas de découvert", "512 Banques, 53 Caisse"],
             ["6", "Comptes de charges", "Compte de résultat", "607 Achats de marchandises, 641 Rémunérations, 6811 Dotations"],
             ["7", "Comptes de produits", "Compte de résultat", "701 Ventes de produits finis, 706 Prestations, 707 Ventes de marchandises"]
           ] },
@@ -490,7 +413,7 @@ window.COMPTA = [
         exemple: {
           enonce: "Le 15 décembre, l’Hôtel du Port paie sa cotisation foncière des entreprises : 1 100 €.",
           ecritures: [{ date: "15/12/N", libelle: "CFE de l’année N", lignes: [["63511", 1100, null], ["512", null, 1100]] }],
-          commentaire: "La CFE est un impôt local, sans TVA. L’impôt sur les sociétés, lui, n’est pas une charge d’exploitation : il est enregistré au compte 695 (module Fin d’exercice)."
+          commentaire: "La CFE est, avec la CVAE, l’une des deux composantes de la contribution économique territoriale, enregistrée au compte 63511. C’est un impôt local, sans TVA. L’impôt sur les sociétés, lui, n’est pas une charge d’exploitation : il est enregistré au compte 695 (module Fin d’exercice)."
         }
       }
     ]
@@ -581,10 +504,10 @@ window.COMPTA = [
       {
         titre: "Vente au comptant en caisse",
         quand: "Pour les ventes encaissées immédiatement en espèces ou par carte, enregistrées en général en fin de journée à partir du ticket Z de la caisse.",
-        schema: [[["D", "530 / 512"], ["C", "707"], ["C", "44571"]]],
+        schema: [[["D", "53 / 512"], ["C", "707"], ["C", "44571"]]],
         exemple: {
           enonce: "Le 14 octobre, la caisse de la boutique Atelier Lumen enregistre 120 € de ventes de petits luminaires en espèces, TVA à 20 % comprise.",
-          ecritures: [{ date: "14/10/N", libelle: "Ventes en espèces, ticket Z du 14/10", lignes: [["530", 120, null], ["707", null, 100], ["44571", null, 20]] }],
+          ecritures: [{ date: "14/10/N", libelle: "Ventes en espèces, ticket Z du 14/10", lignes: [["53", 120, null], ["707", null, 100], ["44571", null, 20]] }],
           commentaire: "Sans facture à crédit, le compte client n’est pas utilisé : la trésorerie est débitée directement. HT = 120 ÷ 1,2 = 100 €."
         }
       }
@@ -804,18 +727,18 @@ window.COMPTA = [
       },
       {
         titre: "Virement interne : retrait d’espèces",
-        quand: "Pour un transfert de fonds entre deux comptes de trésorerie de l’entreprise (banque vers caisse). Le compte 580 évite d’enregistrer deux fois la même opération lorsque la banque et la caisse sont tenues dans deux journaux différents.",
+        quand: "Pour un transfert de fonds entre deux comptes de trésorerie de l’entreprise (banque vers caisse). Le compte 58 évite d’enregistrer deux fois la même opération lorsque la banque et la caisse sont tenues dans deux journaux différents.",
         schema: [
-          [["D", "580"], ["C", "512"]],
-          [["D", "530"], ["C", "580"]]
+          [["D", "58"], ["C", "512"]],
+          [["D", "53"], ["C", "58"]]
         ],
         exemple: {
           enonce: "Le 5 août, le gérant de l’Hôtel du Port retire 300 € à la banque pour alimenter la caisse de la réception.",
           ecritures: [
-            { date: "05/08/N", libelle: "Retrait bancaire (journal de banque)", lignes: [["580", 300, null], ["512", null, 300]] },
-            { date: "05/08/N", libelle: "Alimentation de la caisse (journal de caisse)", lignes: [["530", 300, null], ["580", null, 300]] }
+            { date: "05/08/N", libelle: "Retrait bancaire (journal de banque)", lignes: [["58", 300, null], ["512", null, 300]] },
+            { date: "05/08/N", libelle: "Alimentation de la caisse (journal de caisse)", lignes: [["53", 300, null], ["58", null, 300]] }
           ],
-          commentaire: "Le compte 580 est débité puis crédité du même montant : il est soldé. Au total, la banque a diminué de 300 € et la caisse a augmenté de 300 €."
+          commentaire: "Le compte 58 est débité puis crédité du même montant : il est soldé. Au total, la banque a diminué de 300 € et la caisse a augmenté de 300 €."
         }
       },
       {
@@ -976,10 +899,10 @@ window.COMPTA = [
       {
         titre: "Intérêts courus sur emprunt",
         quand: "À la clôture, lorsque la prochaine échéance d’un emprunt tombe en N+1 mais qu’une partie des intérêts correspond à N.",
-        schema: [[["D", "6611"], ["C", "1688"]]],
+        schema: [[["D", "6611"], ["C", "1648"]]],
         exemple: {
           enonce: "Vélos Électra a emprunté 100 000 € au taux de 3 %, avec une échéance annuelle chaque 30 septembre. L’exercice est clos le 31 décembre.",
-          ecritures: [{ date: "31/12/N", libelle: "Intérêts courus du 1er octobre au 31 décembre", lignes: [["6611", 750, null], ["1688", null, 750]] }],
+          ecritures: [{ date: "31/12/N", libelle: "Intérêts courus du 1er octobre au 31 décembre", lignes: [["6611", 750, null], ["1648", null, 750]] }],
           commentaire: "Intérêts courus = 100 000 × 3 % × 3 ÷ 12 = 750 €. Ils seront payés avec l’échéance du 30 septembre N+1 mais concernent les trois derniers mois de N."
         }
       },

@@ -544,6 +544,293 @@
   }
 
   /* ======================================================================
+     PLAN COMPTABLE GÉNÉRAL
+     ====================================================================== */
+  const PCGD = window.PCG || { classes: [], comptes: [] };
+  const PCG_INDEX = {};
+  PCGD.classes.forEach((c) => { PCG_INDEX[c.n] = { n: c.n, nom: c.nom, fac: 0, classe: true, enfants: [] }; });
+  PCGD.comptes.forEach(([n, nom, fac]) => { PCG_INDEX[n] = { n, nom, fac, enfants: [] }; });
+  // Parent = plus long préfixe existant ; profondeur = niveau dans l'arborescence
+  const PCG_ORDRE = [];
+  PCGD.classes.forEach((c) => PCG_ORDRE.push(c.n));
+  PCGD.comptes.forEach(([n]) => {
+    let parent = null;
+    for (let k = n.length - 1; k >= 1 && !parent; k--) if (PCG_INDEX[n.slice(0, k)]) parent = n.slice(0, k);
+    PCG_INDEX[n].parent = parent;
+    if (parent) PCG_INDEX[parent].enfants.push(n);
+  });
+  const profondeur = (n) => { let d = 0, p = PCG_INDEX[n].parent; while (p) { d++; p = PCG_INDEX[p].parent; } return d; };
+  Object.keys(PCG_INDEX).forEach((n) => { PCG_INDEX[n].d = profondeur(n); });
+  const ordreArbre = [];
+  const parcourir = (n) => { ordreArbre.push(n); PCG_INDEX[n].enfants.forEach(parcourir); };
+  PCGD.classes.forEach((c) => parcourir(c.n));
+
+  const court = (nom) => String(nom).replace(/\s*\(même ventilation que celle du compte \d+\)/, "").replace(/\s+si non-inscrit(e)?s dans le compte 167/, "");
+  const pcgProche = (c) => { if (!/^\d+$/.test(c)) return null; for (let k = c.length; k >= 1; k--) if (PCG_INDEX[c.slice(0, k)]) return c.slice(0, k); return null; };
+  const ancetres = (n) => { const out = []; let p = n; while (p) { out.unshift(p); p = PCG_INDEX[p].parent; } return out; };
+
+  // Fonctionnement des comptes (règles générales, par préfixe le plus long)
+  const SENS = {
+    A: ["Compte d’actif", "Il augmente au débit et diminue au crédit. Son solde est normalement débiteur ; il figure à l’actif du bilan."],
+    P: ["Compte de passif", "Il augmente au crédit et diminue au débit. Son solde est normalement créditeur ; il figure au passif du bilan."],
+    CP: ["Compte de capitaux propres", "Il augmente au crédit et diminue au débit. Son solde est normalement créditeur ; il figure au passif du bilan, dans les capitaux propres."],
+    CPD: ["Compte de capitaux propres à solde débiteur", "Il vient en diminution des capitaux propres. Il fonctionne au débit et présente un solde débiteur."],
+    AMO: ["Compte d’amortissement ou de dépréciation", "Il vient en diminution de l’actif auquel il se rapporte. Il augmente au crédit (dotation) et diminue au débit (reprise ou sortie de l’élément). Son solde est créditeur."],
+    T: ["Compte de tiers à double sens", "Son solde peut être débiteur ou créditeur. Débiteur, il représente une créance présentée à l’actif ; créditeur, une dette présentée au passif."],
+    C: ["Compte de charge", "Les charges s’inscrivent au débit ; un montant au crédit correspond à une annulation ou à une correction. Son solde est débiteur et il est remis à zéro à chaque exercice."],
+    PR: ["Compte de produit", "Les produits s’inscrivent au crédit ; un montant au débit correspond à une annulation ou à une correction. Son solde est créditeur et il est remis à zéro à chaque exercice."],
+    RC: ["Compte de réduction de charges", "Il diminue les charges du même groupe : il fonctionne au crédit et présente un solde créditeur."],
+    RP: ["Compte de réduction de produits", "Il diminue les produits du même groupe : il fonctionne au débit et présente un solde débiteur."],
+    VAR: ["Compte de variation de stock", "Il enregistre l’écart entre le stock initial et le stock final. Son solde peut être débiteur ou créditeur selon le sens de la variation."],
+    VI: ["Compte de virement interne", "Compte de passage entre deux comptes de trésorerie de l’entreprise. Il est soldé dès que le virement est enregistré des deux côtés."],
+    LIA: ["Compte de liaison", "Il relie les comptabilités d’établissements d’une même entreprise. Les comptes de liaison se compensent dans les comptes de l’entreprise prise dans son ensemble."],
+    SPE: ["Compte spécial", "Les comptes de la classe 8 enregistrent des informations hors bilan et hors compte de résultat, comme les engagements donnés et reçus."]
+  };
+  const SENS_PREFIXES = {
+    "1": "CP", "109": "A", "119": "CPD", "129": "CPD", "1209": "CPD", "139": "CPD", "15": "P", "16": "P", "169": "A", "17": "P", "18": "LIA",
+    "2": "A", "28": "AMO", "29": "AMO", "269": "P", "279": "P",
+    "3": "A", "39": "AMO",
+    "40": "P", "409": "A", "41": "A", "419": "P", "42": "P", "425": "A", "4287": "A", "43": "P", "4387": "A",
+    "44": "T", "441": "A", "442": "P", "4452": "P", "4455": "P", "4456": "A", "4457": "P", "44586": "A", "44587": "P", "446": "P", "447": "P", "4486": "P", "4487": "A",
+    "45": "T", "455": "P", "456": "A", "457": "P", "46": "T", "462": "A", "464": "P", "465": "A", "4686": "P", "4687": "A",
+    "47": "T", "48": "T", "486": "A", "487": "P", "49": "AMO",
+    "5": "A", "519": "P", "58": "VI", "59": "AMO",
+    "6": "C", "603": "VAR", "609": "RC", "619": "RC", "629": "RC", "649": "RC",
+    "7": "PR", "709": "RP", "713": "VAR",
+    "8": "SPE"
+  };
+  const sensDe = (n) => { for (let k = n.length; k >= 1; k--) { const t = SENS_PREFIXES[n.slice(0, k)]; if (t) return SENS[t]; } return null; };
+
+  // Postes des documents rattachés à un compte (préfixe le plus long)
+  const POSTES_PREFIXES = {
+    "101": "capital", "104": "capitaux_propres", "105": "capitaux_propres", "106": "reserves", "11": "capitaux_propres", "12": "resultat_net",
+    "13": "capitaux_propres", "14": "capitaux_propres", "15": "provisions_rc", "16": "dettes_financieres", "17": "dettes_financieres",
+    "20": "immo_incorp", "21": "immo_corp", "23": "immo_corp", "26": "immo_fin", "27": "immo_fin", "28": "amortissements_cumules",
+    "31": "stocks", "32": "stocks", "33": "stocks", "34": "stocks", "35": "stocks", "37": "stocks",
+    "40": "dettes_fournisseurs", "41": "creances_clients", "419": "autres_dettes", "42": "dettes_fiscales_sociales", "43": "dettes_fiscales_sociales",
+    "44": "dettes_fiscales_sociales", "4456": "autres_creances", "45": "autres_dettes", "46": "autres_creances", "486": "cca", "487": "pca",
+    "50": "vmp", "51": "disponibilites", "519": "cbc", "53": "disponibilites",
+    "601": "achats_mp", "602": "achats_mp", "6031": "variation_stock_mp", "6037": "variation_stock_marchandises", "604": "autres_achats_charges_externes",
+    "606": "autres_achats_charges_externes", "607": "achats_marchandises", "61": "autres_achats_charges_externes", "62": "autres_achats_charges_externes",
+    "63": "impots_taxes", "641": "salaires", "64": "charges_personnel", "645": "charges_sociales", "65": "autres_charges", "657": "vnc_cedes",
+    "66": "charges_financieres", "661": "interets_emprunt", "67": "charges_exceptionnelles", "68": "dotations", "6811": "dotations_amortissements",
+    "691": "participation", "695": "impot_benefices",
+    "70": "chiffre_affaires", "701": "production_vendue", "706": "production_vendue", "707": "ventes_marchandises", "71": "production_stockee",
+    "72": "production_immobilisee", "74": "subventions_exploitation", "757": "produits_cession", "76": "produits_financiers", "77": "produits_exceptionnels", "78": "reprises_provisions"
+  };
+  const posteDe = (n) => { for (let k = n.length; k >= 2; k--) { const p = POSTES_PREFIXES[n.slice(0, k)]; if (p && POSTES[p] && posteHref(p)) return p; } return null; };
+
+  // Écritures du module Comptabilité qui utilisent chaque compte
+  const USAGES = [];
+  (window.COMPTA || []).forEach((m) => (m.ecritures || []).forEach((e, k) => {
+    const set = new Set();
+    e.exemple.ecritures.forEach((x) => x.lignes.forEach(([c]) => set.add(c)));
+    e.schema.forEach((sc) => sc.forEach(([, c]) => c.split(" / ").forEach((x) => { if (/^\d+$/.test(x)) set.add(x); })));
+    USAGES.push({ module: m, k: k + 1, titre: e.titre, comptes: [...set] });
+  }));
+  const usagesDe = (n) => USAGES.filter((u) => u.comptes.some((c) => c.startsWith(n)));
+
+  const CLASSES_COURTES = { 1: "Capitaux", 2: "Immobilisations", 3: "Stocks", 4: "Tiers", 5: "Financiers", 6: "Charges", 7: "Produits", 8: "Spéciaux" };
+  const pcgState = { q: "", classe: "", fac: true, ouverts: new Set(PCGD.classes.map((c) => c.n)), selection: null };
+
+  function pcgVisible() {
+    const q = norm(pcgState.q.trim());
+    const garder = new Set();
+    const ouvertsRecherche = new Set();
+    const ok = (n) => {
+      const x = PCG_INDEX[n];
+      if (pcgState.classe && n[0] !== pcgState.classe) return false;
+      if (!pcgState.fac && x.fac) return false;
+      return true;
+    };
+    if (q) {
+      const mots = q.split(/\s+/);
+      ordreArbre.forEach((n) => {
+        if (!ok(n) || PCG_INDEX[n].classe) return;
+        const nom = norm(PCG_INDEX[n].nom);
+        const trouve = /^\d+$/.test(q) ? n.startsWith(q) : mots.every((w) => nom.includes(w) || n.startsWith(w));
+        if (trouve) ancetres(n).forEach((a, i, arr) => { garder.add(a); if (i < arr.length - 1) ouvertsRecherche.add(a); });
+      });
+      return { liste: ordreArbre.filter((n) => garder.has(n)), ouverts: ouvertsRecherche, nb: [...garder].filter((n) => !PCG_INDEX[n].classe).length, recherche: true };
+    }
+    const liste = ordreArbre.filter((n) => {
+      if (!ok(n)) return false;
+      const anc = ancetres(n).slice(0, -1);
+      return anc.every((a) => pcgState.ouverts.has(a));
+    });
+    const nb = ordreArbre.filter((n) => ok(n) && !PCG_INDEX[n].classe).length;
+    return { liste, ouverts: pcgState.ouverts, nb, recherche: false };
+  }
+
+  function surligne(texte, q) {
+    const mots = norm(q.trim()).split(/\s+/).filter((w) => w && !/^\d+$/.test(w));
+    if (!mots.length) return esc(texte);
+    const n = norm(texte);
+    const marques = new Array(texte.length).fill(false);
+    mots.forEach((w) => { let i = n.indexOf(w); while (i >= 0) { for (let k = i; k < i + w.length; k++) marques[k] = true; i = n.indexOf(w, i + w.length); } });
+    let out = "", dedans = false;
+    for (let i = 0; i < texte.length; i++) {
+      if (marques[i] !== dedans) { out += marques[i] ? "<mark>" : "</mark>"; dedans = marques[i]; }
+      out += esc(texte[i]);
+    }
+    return out + (dedans ? "</mark>" : "");
+  }
+
+  function pcgArbreHTML() {
+    const v = pcgVisible();
+    document.getElementById("pcg-count").textContent = v.recherche
+      ? (v.nb ? `${v.nb} compte${v.nb > 1 ? "s" : ""} correspondant${v.nb > 1 ? "s" : ""} à la recherche.` : "Aucun compte ne correspond à la recherche.")
+      : `${v.nb} comptes${pcgState.classe ? " dans la classe " + pcgState.classe : ""}${pcgState.fac ? ", comptes facultatifs compris" : ", plan de comptes minimal"}.`;
+    const qNum = /^\d+$/.test(pcgState.q.trim()) ? pcgState.q.trim() : "";
+    return v.liste.map((n) => {
+      const x = PCG_INDEX[n];
+      const enfantsVisibles = x.enfants.filter((e) => pcgState.fac || !PCG_INDEX[e].fac).length;
+      const ouvert = v.ouverts.has(n);
+      const num = qNum && n.startsWith(qNum) ? `<mark>${esc(qNum)}</mark>${esc(n.slice(qNum.length))}` : esc(n);
+      return `<div class="pcg-item${x.classe ? " is-classe" : ""}${x.fac ? " is-fac" : ""}${pcgState.selection === n ? " is-selected" : ""}" style="--d:${x.d}" data-n="${n}">
+        ${enfantsVisibles && !v.recherche ? `<button type="button" class="pcg-toggle" data-toggle="${n}" aria-expanded="${ouvert}" aria-label="${ouvert ? "Replier" : "Déplier"} le compte ${n}">${ouvert ? "−" : "+"}</button>` : `<span class="pcg-toggle-vide"></span>`}
+        <a class="pcg-link" href="#/pcg/${n}">
+          <span class="pcg-num">${x.classe ? "Classe " + num : num}</span>
+          <span class="pcg-nom">${surligne(x.nom, pcgState.q)}${x.fac ? `<span class="pcg-fac">facultatif</span>` : ""}</span>
+        </a>
+      </div>`;
+    }).join("");
+  }
+
+  function pcgRedessiner() {
+    const tree = document.getElementById("pcg-tree");
+    if (tree) tree.innerHTML = pcgArbreHTML();
+  }
+
+  function pcgPanelHTML(n) {
+    const x = PCG_INDEX[n];
+    const cl = PCGD.classes.find((c) => c.n === n[0]);
+    const sens = x.classe ? null : sensDe(n);
+    const chaine = ancetres(n);
+    const enfants = x.enfants;
+    const poste = x.classe ? null : posteDe(n);
+    const usages = n.length >= 2 ? usagesDe(n) : [];
+    return `<div class="panel-inner">
+      <div class="panel-top">
+        <h2>${x.classe ? "Classe " + esc(n) : `<span class="pcg-panel-num">${esc(n)}</span>`} ${esc(x.nom)}</h2>
+        <div class="panel-actions">
+          <button class="expand" type="button">Plein écran</button>
+          <button class="close" type="button">Fermer</button>
+        </div>
+      </div>
+      <p class="pcg-panel-classe">${esc(cl.type)}, classe ${esc(cl.n)} : ${esc(cl.nom.toLowerCase())}</p>
+
+      ${x.classe ? `<section class="block"><h3>Contenu de la classe</h3><p>${esc(cl.description)}</p></section>` : `
+      <section class="block">
+        <h3>Lecture du numéro</h3>
+        <ul class="pcg-chaine">${chaine.map((a) => `<li style="--d:${PCG_INDEX[a].d}">${a === n ? `<b>${esc(a)}</b> ${esc(PCG_INDEX[a].nom)}` : `<a href="#/pcg/${a}">${PCG_INDEX[a].classe ? "Classe " + esc(a) : esc(a)}</a> ${esc(PCG_INDEX[a].nom)}`}</li>`).join("")}</ul>
+        <p class="pcg-note">Chaque chiffre ajouté précise le compte de rang supérieur. Le premier chiffre donne la classe, les deux premiers le groupe.</p>
+      </section>`}
+
+      ${sens ? `<section class="block"><h3>Fonctionnement</h3><p><b class="pcg-sens">${esc(sens[0])}.</b> ${esc(sens[1])}</p><p class="pcg-note">Règle générale ; une opération particulière peut faire apparaître un solde inhabituel.</p></section>` : ""}
+
+      ${x.classe ? "" : `<section class="block"><h3>Statut dans le plan comptable</h3><p>${x.fac
+        ? "Compte facultatif. Il est imprimé en italique dans le texte officiel : l’entreprise l’ouvre si elle a besoin de ce niveau de détail."
+        : "Compte du plan de comptes minimal. Il est imprimé en caractères normaux dans le texte officiel."}</p></section>`}
+
+      ${enfants.length ? `<section class="block"><h3>${x.classe ? "Groupes de comptes" : "Subdivisions"}</h3><ul class="relations">${enfants.map((e) => `<li><a href="#/pcg/${e}">${esc(e)} ${esc(PCG_INDEX[e].nom)}</a>${PCG_INDEX[e].fac ? `<span>Facultatif</span>` : ""}</li>`).join("")}</ul></section>` : ""}
+
+      ${usages.length ? `<section class="block"><h3>Écritures du module Comptabilité</h3><ul class="relations">${usages.map((u) => `<li><a href="#/comptabilite/${u.module.id}/${u.k}">${esc(u.titre)}</a><span>${esc(u.module.titre)}</span></li>`).join("")}</ul></section>` : ""}
+
+      ${poste ? `<section class="block"><h3>Dans les documents</h3><p class="doc-links">Ce compte alimente le poste <a href="${posteHref(poste)}">${esc(POSTES[poste].nom)}</a>.</p></section>` : ""}
+    </div>`;
+  }
+
+  function pcgSelection(n) {
+    const panel = document.getElementById("panel");
+    pcgState.selection = n && PCG_INDEX[n] ? n : null;
+    if (pcgState.selection) {
+      ancetres(n).slice(0, -1).forEach((a) => pcgState.ouverts.add(a));
+      if (pcgState.classe && pcgState.classe !== n[0]) { pcgState.classe = ""; pcgFiltresSync(); }
+      if (!pcgState.fac && PCG_INDEX[n].fac) { pcgState.fac = true; pcgFiltresSync(); }
+    }
+    pcgRedessiner();
+    panel.classList.toggle("is-open", !!pcgState.selection);
+    panel.innerHTML = pcgState.selection ? pcgPanelHTML(n) : `<div class="panel-empty">
+      <h2>Aucun compte sélectionné</h2>
+      <p>Choisissez un compte dans la liste pour afficher sa place dans le plan, son fonctionnement, ses subdivisions et les écritures du site qui l’utilisent.</p>
+      <p class="pcg-note">Les signes + et − ouvrent et ferment les subdivisions d’un compte.</p>
+    </div>`;
+    panel.scrollTop = 0;
+    applyPanelFull(panel, !!pcgState.selection);
+    if (pcgState.selection) {
+      panel.querySelector(".close").addEventListener("click", () => { location.hash = "#/pcg"; });
+      panel.querySelector(".expand").addEventListener("click", () => { panelFull = !panelFull; applyPanelFull(panel, true); panel.scrollTop = 0; });
+      const row = document.querySelector(`.pcg-item[data-n="${n}"]`);
+      if (row && window.innerWidth > 900) {
+        const r = row.getBoundingClientRect();
+        if (r.top < 140 || r.bottom > window.innerHeight) row.scrollIntoView({ block: "center" });
+      }
+    }
+  }
+
+  function pcgFiltresSync() {
+    document.querySelectorAll("[data-classe]").forEach((b) => b.classList.toggle("is-active", b.dataset.classe === pcgState.classe));
+    const fac = document.getElementById("pcg-fac");
+    if (fac) fac.checked = pcgState.fac;
+  }
+
+  function renderPCG(n) {
+    currentDoc = null;
+    if (!document.getElementById("pcg-tree")) {
+      app.innerHTML = `
+        <div class="doc-layout">
+          <div class="doc-main">
+            <header class="doc-header">
+              <h1>Plan comptable général</h1>
+              <p>La liste officielle des comptes, classe par classe. Chaque compte s’ouvre sur une fiche qui explique son numéro, son fonctionnement, ses subdivisions et les écritures du site qui l’utilisent.</p>
+              <p class="how">${esc(PCGD.source)}, ${esc(PCGD.version.charAt(0).toLowerCase() + PCGD.version.slice(1))}. <a class="link" href="${esc(PCGD.url)}" target="_blank" rel="noopener">Texte publié par l’Autorité des normes comptables</a>.</p>
+            </header>
+            <div class="pcg-tools">
+              <div class="search pcg-search">
+                <input type="search" id="pcg-q" placeholder="Rechercher un numéro ou un intitulé : 512, TVA, amortissement…" autocomplete="off" aria-label="Rechercher un compte" value="${esc(pcgState.q)}">
+              </div>
+              <div class="pcg-classes" role="group" aria-label="Filtrer par classe">
+                <button type="button" class="pcg-classe-btn" data-classe="">Toutes les classes</button>
+                ${PCGD.classes.map((c) => `<button type="button" class="pcg-classe-btn" data-classe="${c.n}" title="${esc(c.nom)}">${c.n}<span> ${esc(CLASSES_COURTES[c.n] || "")}</span></button>`).join("")}
+              </div>
+              <div class="pcg-options">
+                <label><input type="checkbox" id="pcg-fac" ${pcgState.fac ? "checked" : ""}> Afficher les comptes facultatifs</label>
+                <button type="button" class="btn" id="pcg-ouvrir">Tout déplier</button>
+                <button type="button" class="btn" id="pcg-fermer">Tout replier</button>
+              </div>
+              <p class="pcg-count" id="pcg-count" aria-live="polite"></p>
+            </div>
+            <div id="pcg-tree" class="pcg-tree"></div>
+          </div>
+          <aside class="panel" id="panel" aria-label="Fiche du compte"></aside>
+        </div>`;
+      pcgFiltresSync();
+      const q = document.getElementById("pcg-q");
+      q.addEventListener("input", () => { pcgState.q = q.value; pcgRedessiner(); });
+      document.querySelectorAll("[data-classe]").forEach((b) => b.addEventListener("click", () => {
+        pcgState.classe = b.dataset.classe;
+        if (pcgState.classe) PCG_INDEX[pcgState.classe].enfants.forEach((e) => pcgState.ouverts.add(e));
+        pcgState.ouverts.add(pcgState.classe || "1");
+        pcgFiltresSync(); pcgRedessiner();
+      }));
+      document.getElementById("pcg-fac").addEventListener("change", (e) => { pcgState.fac = e.target.checked; pcgRedessiner(); });
+      document.getElementById("pcg-ouvrir").addEventListener("click", () => { ordreArbre.forEach((x) => { if (PCG_INDEX[x].enfants.length) pcgState.ouverts.add(x); }); pcgRedessiner(); });
+      document.getElementById("pcg-fermer").addEventListener("click", () => { pcgState.ouverts = new Set(PCGD.classes.map((c) => c.n)); pcgRedessiner(); });
+      document.getElementById("pcg-tree").addEventListener("click", (e) => {
+        const t = e.target.closest("[data-toggle]");
+        if (!t) return;
+        const x = t.dataset.toggle;
+        pcgState.ouverts.has(x) ? pcgState.ouverts.delete(x) : pcgState.ouverts.add(x);
+        pcgRedessiner();
+      });
+      window.scrollTo(0, 0);
+    }
+    pcgSelection(n);
+    return n && PCG_INDEX[n] ? PCG_INDEX[n] : null;
+  }
+
+  /* ======================================================================
      COMPTABILITÉ
      ====================================================================== */
   const COMPTA = window.COMPTA || [];
@@ -555,7 +842,12 @@
     "39x": "Dépréciation du stock concerné", "151x": "Provision pour risques concernée",
     "462 / 512": "Créance sur cession ou banque", "530 / 512": "Caisse ou banque"
   };
-  const intitule = (c) => COMPTES[c] || GENERIQUES[c] || "";
+  const intitule = (c) => (PCG_INDEX[c] ? court(PCG_INDEX[c].nom) : COMPTES[c] || GENERIQUES[c] || "");
+  // Numéro de compte cliquable vers sa fiche dans l'onglet PCG (compte officiel le plus proche)
+  const lienCompte = (c) => {
+    const cible = pcgProche(c);
+    return cible ? `<a class="cpt-lien" href="#/pcg/${cible}" title="Voir le compte ${esc(cible)} dans le plan comptable">${esc(c)}</a>` : esc(c);
+  };
   const mt = (v) => (v === null || v === undefined ? "" : eur.format(v));
 
   // lignes : [[compte, débit, crédit]] ; vierge : montants remplacés par des pointillés
@@ -564,8 +856,8 @@
       const lignes = e.lignes.map(([c, d, cr]) => {
         const debit = d !== null && d !== undefined;
         return `<tr>
-          <td class="jr-cpt">${debit ? esc(c) : ""}</td><td class="jr-cpt">${debit ? "" : esc(c)}</td>
-          <td class="${debit ? "" : "jr-cr"}"><span class="jr-num-m">${esc(c)}</span>${esc(intitule(c))}</td>
+          <td class="jr-cpt">${debit ? lienCompte(c) : ""}</td><td class="jr-cpt">${debit ? "" : lienCompte(c)}</td>
+          <td class="${debit ? "" : "jr-cr"}"><span class="jr-num-m">${lienCompte(c)}</span>${esc(intitule(c))}</td>
           <td class="jr-n">${debit ? (vierge ? "……" : mt(d)) : ""}</td><td class="jr-n">${debit ? "" : (vierge ? "……" : mt(cr))}</td>
         </tr>`;
       }).join("");
@@ -587,7 +879,7 @@
       const solde = td - tc;
       const col = (arr) => arr.map(([l, m]) => `<div class="cpt-t-row"><span>${esc(l)}</span><span>${mt(m)}</span></div>`).join("");
       return `<div class="cpt-t">
-        <p class="cpt-t-head">${esc(t.compte)} ${esc(intitule(t.compte))}</p>
+        <p class="cpt-t-head">${lienCompte(t.compte)} ${esc(intitule(t.compte))}</p>
         <div class="cpt-t-body">
           <div class="cpt-t-col"><p class="cpt-t-side">Débit</p>${col(t.debit)}</div>
           <div class="cpt-t-col"><p class="cpt-t-side">Crédit</p>${col(t.credit)}</div>
@@ -638,7 +930,7 @@
     </section>`;
   }
 
-  function renderComptabilite(moduleId) {
+  function renderComptabilite(moduleId, ecriture) {
     currentDoc = null;
     const idx = Math.max(0, COMPTA.findIndex((m) => m.id === moduleId));
     const m = COMPTA[idx];
@@ -687,6 +979,8 @@
     const actif = app.querySelector(".cpt-nav .is-active");
     if (actif) actif.scrollIntoView({ block: "nearest", inline: "nearest" });
     window.scrollTo(0, 0);
+    const cibleEcriture = ecriture && document.getElementById("ecriture-" + ecriture);
+    if (cibleEcriture) cibleEcriture.scrollIntoView({ block: "start" });
     return m;
   }
 
@@ -797,8 +1091,12 @@
       document.title = "Formules | Finance d’entreprise";
     } else if (parts[0] === "comptabilite") {
       section = "comptabilite";
-      const m = renderComptabilite(parts[1]);
+      const m = renderComptabilite(parts[1], parts[2]);
       document.title = m.titre + " | Comptabilité";
+    } else if (parts[0] === "pcg") {
+      section = "pcg";
+      const x = renderPCG(parts[1]);
+      document.title = (x ? (x.classe ? "Classe " : "") + x.n + " " + x.nom + " | " : "") + "Plan comptable général";
     } else if (parts[0] === "exercices") {
       section = "exercices";
       renderExercices();
@@ -813,11 +1111,16 @@
     applyExample();
     correctionBtn.hidden = section !== "exercices";
     applyCorrection();
-    if (!currentDoc) document.body.classList.remove("panel-full");
+    if (!currentDoc && section !== "pcg") document.body.classList.remove("panel-full");
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === section));
   }
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pcgState.selection && location.hash.startsWith("#/pcg/")) {
+      if (panelFull) { panelFull = false; applyPanelFull(document.getElementById("panel"), true); }
+      else location.hash = "#/pcg";
+      return;
+    }
     if (e.key !== "Escape" || !currentDoc || location.hash.split("/").length <= 3) return;
     if (panelFull) { panelFull = false; applyPanelFull(document.getElementById("panel"), true); }
     else location.hash = `#/doc/${currentDoc}`;
