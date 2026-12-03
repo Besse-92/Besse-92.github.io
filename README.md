@@ -1,4 +1,4 @@
-# Finance d’entreprise — apprendre poste par poste
+# Devenir un GOAT en finance et en comptabilité
 
 Site pédagogique en HTML / CSS / JavaScript pur (aucun framework, aucune dépendance, aucun build).
 
@@ -11,6 +11,8 @@ Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel héb
 (GitHub Pages, Netlify, Vercel, OVH…).
 
 ## Contenu
+- Accueil : présentation, recherche dans tout le site (postes, comptes du PCG, écritures),
+  parcours conseillé onglet par onglet, accès direct aux documents.
 - 11 documents : bilan, compte de résultat, SIG, CAF, bilan fonctionnel, tableau des flux de
   trésorerie, tableau de financement, tableau des immobilisations, projet d’investissement (VAN/TRI),
   tableau d’emprunt (avec simulateur : modalité, montant, taux, durée, périodicité), ratios.

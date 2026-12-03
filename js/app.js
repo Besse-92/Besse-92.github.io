@@ -95,7 +95,7 @@
   /* ======================================================================
      SOMMAIRE
      ====================================================================== */
-  function renderHome() {
+  function renderDocuments() {
     const groupes = [];
     DOCS.forEach((d) => {
       let g = groupes.find((x) => x.nom === d.groupe);
@@ -106,7 +106,7 @@
     app.innerHTML = `
       <div class="container">
         <section class="intro">
-          <h1>Finance d’entreprise</h1>
+          <h1>Documents financiers</h1>
           <p>Les documents financiers d’une entreprise, expliqués ligne par ligne. Ouvrez un document puis cliquez sur un poste pour lire sa définition, son mode de calcul, son objectif et ses liens avec les autres postes.</p>
           <div class="search" role="search">
             <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher un poste, par exemple « excédent brut d’exploitation » ou « BFR »" aria-label="Rechercher un poste">
@@ -130,9 +130,114 @@
       </div>`;
 
     setupHomeSearch();
+    window.scrollTo(0, 0);
   }
 
-  function setupHomeSearch() {
+  /* ======================================================================
+     ACCUEIL
+     ====================================================================== */
+  const TITRE_SITE = "Devenir un GOAT en finance et en comptabilité";
+
+  function renderAccueil() {
+    currentDoc = null;
+    const nbEcritures = (window.COMPTA || []).reduce((s, m) => s + (m.ecritures || []).length, 0);
+    const nbPostes = Object.keys(POSTES).filter((id) => OCC[id]).length;
+    const groupes = [];
+    DOCS.forEach((d) => {
+      let g = groupes.find((x) => x.nom === d.groupe);
+      if (!g) groupes.push((g = { nom: d.groupe, docs: [] }));
+      g.docs.push(d);
+    });
+    const parcours = [
+      ["#/comptabilite", "Comptabilité", `Les bases expliquées depuis zéro : actif, passif, débit, crédit et partie double. Viennent ensuite ${nbEcritures} écritures courantes, chacune avec son schéma comptable et un exemple chiffré.`],
+      ["#/pcg", "Plan comptable général", `Les ${PCGD.comptes.length} comptes du plan officiel en arborescence, avec pour chacun sa lecture, son fonctionnement et les écritures qui l’utilisent.`],
+      ["#/documents", "Documents financiers", `Bilan, compte de résultat, soldes intermédiaires de gestion, flux de trésorerie : ${DOCS.length} documents décomposés en ${nbPostes} postes, chacun avec sa définition, son calcul et son objectif.`],
+      ["#/formules", "Formules", `Les ${FORMULES_ALL.length} formules utiles en finance d’entreprise, classées de A à Z, avec un lien vers le poste correspondant.`],
+      ["#/exercices", "Exercices", `${EX.length} entreprises, ${EX.length} énoncés corrigés. Choisissez les documents à travailler et exportez vos trames vers Excel, vierges ou préremplies.`]
+    ];
+    app.innerHTML = `
+      <div class="accueil">
+        <section class="hero container">
+          <div class="hero-texte">
+            <h1>${esc(TITRE_SITE)}</h1>
+            <p class="hero-lead">Un cours complet et gratuit pour comprendre la comptabilité générale et l’analyse financière : du premier débit au tableau de financement, avec des exemples chiffrés qui concordent d’un document à l’autre.</p>
+            <div class="search hero-search" role="search">
+              <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher : BFR, compte 512, TVA, amortissement…" aria-label="Rechercher dans le site">
+              <ul class="search-results" id="home-results" role="listbox"></ul>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#/comptabilite">Commencer par les bases</a>
+              <a class="btn" href="#/doc/bilan">Ouvrir le bilan</a>
+            </div>
+          </div>
+          <figure class="hero-figure" aria-label="Les deux égalités fondamentales de la comptabilité">
+            <div class="equation">
+              <span class="c-actif">Actif</span><span class="eq-op">=</span><span class="c-cp">Capitaux propres</span><span class="eq-op">+</span><span class="c-dettes">Dettes</span>
+            </div>
+            <div class="equation">
+              <span>Résultat</span><span class="eq-op">=</span><span class="c-produit">Produits</span><span class="eq-op">−</span><span class="c-charge">Charges</span>
+            </div>
+            <figcaption>Toute la comptabilité repose sur ces deux égalités. Le bilan décrit la première à un instant t, le compte de résultat mesure la seconde sur l’exercice, et le résultat relie les deux en venant s’ajouter aux capitaux propres.</figcaption>
+          </figure>
+        </section>
+
+        <section class="container accueil-chiffres" aria-label="Contenu du site">
+          <dl>
+            <div><dt>${DOCS.length}</dt><dd>documents financiers</dd></div>
+            <div><dt>${nbPostes}</dt><dd>postes expliqués</dd></div>
+            <div><dt>${PCGD.comptes.length}</dt><dd>comptes du PCG</dd></div>
+            <div><dt>${nbEcritures}</dt><dd>écritures types</dd></div>
+            <div><dt>${FORMULES_ALL.length}</dt><dd>formules</dd></div>
+            <div><dt>${EX.length}</dt><dd>exercices corrigés</dd></div>
+          </dl>
+        </section>
+
+        <section class="container accueil-section">
+          <div class="accueil-head">
+            <h2>Par où commencer</h2>
+            <p>Le site se lit dans l’ordre des onglets. Les bases de la comptabilité donnent le vocabulaire, le plan comptable donne les comptes, les documents montrent ce que l’on en tire et les exercices permettent de s’entraîner.</p>
+          </div>
+          <ul class="parcours">
+            ${parcours.map(([href, titre, texte]) => `
+              <li><a href="${href}">
+                <span class="parcours-titre">${esc(titre)}</span>
+                <span class="parcours-texte">${esc(texte)}</span>
+                <span class="parcours-lien">Ouvrir</span>
+              </a></li>`).join("")}
+          </ul>
+        </section>
+
+        <section class="container accueil-section">
+          <div class="accueil-head">
+            <h2>Les documents financiers</h2>
+            <p>Chaque document s’ouvre sans montants. Le bouton EXEMPLE, en bas à droite, affiche les chiffres d’une même entreprise fictive dans tous les documents.</p>
+          </div>
+          <div class="accueil-docs">
+            ${groupes.map((g) => `
+              <div class="accueil-groupe">
+                <h3>${esc(g.nom)}</h3>
+                <ul>${g.docs.map((d) => `<li><a href="#/doc/${d.id}">${esc(d.titre)}</a></li>`).join("")}</ul>
+              </div>`).join("")}
+          </div>
+        </section>
+
+        <footer class="pied">
+          <div class="container pied-inner">
+            <div>
+              <p class="pied-titre">${esc(TITRE_SITE)}</p>
+              <p class="pied-texte">Plan de comptes conforme au règlement ANC n° 2014-03, version consolidée au 1er janvier 2026. Les montants des exemples et des exercices sont ceux d’entreprises fictives, construits pour être cohérents d’un document à l’autre.</p>
+            </div>
+            <nav class="pied-nav" aria-label="Plan du site">
+              <a href="#/comptabilite">Comptabilité</a><a href="#/pcg">Plan comptable général</a><a href="#/documents">Documents financiers</a><a href="#/formules">Formules</a><a href="#/exercices">Exercices</a>
+            </nav>
+          </div>
+        </footer>
+      </div>`;
+    setupHomeSearch(true);
+    window.scrollTo(0, 0);
+  }
+
+  function setupHomeSearch(globale) {
     const input = document.getElementById("home-search");
     const list = document.getElementById("home-results");
     let active = -1;
@@ -149,11 +254,26 @@
           return { id, p, score };
         })
         .filter((r) => r.score >= 0)
-        .sort((a, b) => a.score - b.score || a.p.nom.localeCompare(b.p.nom, "fr"))
-        .slice(0, 10);
-      list.innerHTML = res.length
-        ? res.map((r) => `<li><a href="${posteHref(r.id)}"><span>${esc(r.p.nom)}</span><small>${OCC[r.id].map((d) => esc(docById(d).titre)).join(", ")}</small></a></li>`).join("")
-        : `<li class="empty">Aucun poste ne correspond à « ${esc(input.value)} ».</li>`;
+        .map((r) => ({ score: r.score, nom: r.p.nom, href: posteHref(r.id), info: "Poste : " + OCC[r.id].map((d) => docById(d).titre).join(", ") }));
+      if (globale) {
+        const numero = /^\d+$/.test(q);
+        PCGD.comptes.forEach(([n, nom]) => {
+          const nn = norm(nom);
+          const score = numero ? (n === q ? 0 : n.startsWith(q) ? 1 + (n.length - q.length) * 0.1 : -1)
+            : nn.startsWith(q) ? 1.5 : nn.split(/[\s(’'-]+/).some((w) => w.startsWith(q)) ? 2.5 : -1;
+          if (score >= 0) res.push({ score, nom: n + " " + nom, href: "#/pcg/" + n, info: "Compte du PCG" });
+        });
+        USAGES.forEach((u) => {
+          const nt = norm(u.titre);
+          const score = numero ? (u.comptes.includes(q) ? 2 : -1) : nt.startsWith(q) ? 1.2 : nt.split(/[\s(’'-]+/).some((w) => w.startsWith(q)) ? 2.2 : -1;
+          if (score >= 0) res.push({ score, nom: u.titre, href: `#/comptabilite/${u.module.id}/${u.k}`, info: "Écriture : " + u.module.titre });
+        });
+      }
+      res.sort((a, b) => a.score - b.score || a.nom.localeCompare(b.nom, "fr"));
+      const top = res.slice(0, globale ? 12 : 10);
+      list.innerHTML = top.length
+        ? top.map((r) => `<li><a href="${r.href}"><span>${esc(r.nom)}</span><small>${esc(r.info)}</small></a></li>`).join("")
+        : `<li class="empty">Aucun résultat pour « ${esc(input.value)} ».</li>`;
     }
     input.addEventListener("input", update);
     input.addEventListener("keydown", (e) => {
@@ -213,7 +333,7 @@
 
   function renderDoc(docId, posteId) {
     const doc = docById(docId);
-    if (!doc) return renderHome();
+    if (!doc) return renderDocuments();
 
     if (currentDoc !== docId || !document.getElementById("panel")) {
       currentDoc = docId;
@@ -1096,11 +1216,11 @@
     if (parts[0] === "doc") {
       renderDoc(parts[1], parts[2]);
       const doc = docById(parts[1]);
-      document.title = (parts[2] && POSTES[parts[2]] ? POSTES[parts[2]].nom + " | " : "") + (doc ? doc.titre : "Finance d’entreprise");
+      document.title = (parts[2] && POSTES[parts[2]] ? POSTES[parts[2]].nom + " | " : "") + (doc ? doc.titre : TITRE_SITE);
     } else if (parts[0] === "formules") {
       section = "formules";
       renderFormules();
-      document.title = "Formules | Finance d’entreprise";
+      document.title = "Formules | " + TITRE_SITE;
     } else if (parts[0] === "comptabilite") {
       section = "comptabilite";
       const m = renderComptabilite(parts[1], parts[2]);
@@ -1112,12 +1232,15 @@
     } else if (parts[0] === "exercices") {
       section = "exercices";
       renderExercices();
-      document.title = "Exercices | Finance d’entreprise";
-    } else {
+      document.title = "Exercices | " + TITRE_SITE;
+    } else if (parts[0] === "documents") {
       currentDoc = null;
-      renderHome();
-      document.title = "Finance d’entreprise";
-      window.scrollTo(0, 0);
+      renderDocuments();
+      document.title = "Documents financiers | " + TITRE_SITE;
+    } else {
+      section = "accueil";
+      renderAccueil();
+      document.title = TITRE_SITE;
     }
     exampleBtn.hidden = !currentDoc;
     applyExample();
