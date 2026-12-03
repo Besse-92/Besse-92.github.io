@@ -177,7 +177,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Panneau de détail ---------- */
 .panel {
   position: sticky; top: var(--topbar-h); align-self: start;
-  height: calc(100vh - var(--topbar-h)); overflow: auto;
+  height: calc(100vh - var(--topbar-h)); overflow: auto; overscroll-behavior: contain;
   border-left: 1px solid var(--line); background: var(--bg-raised);
 }
 .panel-empty { padding: 40px 28px; color: var(--muted); font-size: 17px; }
@@ -193,8 +193,10 @@ button { font: inherit; color: inherit; }
 .close:hover, .expand:hover { color: var(--text); border-color: var(--text); }
 
 /* Panneau en pleine page */
+/* align-self: auto annule le start de la colonne : sinon le panneau fixe prend la hauteur
+   de son contenu au lieu de celle de l'écran, et ne défile plus */
 .panel.is-full {
-  position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 40; height: auto;
+  position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 40; height: auto; align-self: auto;
   border-left: 0; background: var(--bg);
 }
 .panel.is-full .panel-inner { max-width: 820px; margin: 0 auto; padding-top: 48px; }
@@ -462,11 +464,20 @@ mark { background: var(--selected); color: var(--text); }
   .doc-layout { grid-template-columns: minmax(0, 1fr); }
   .statement.cols-2 { grid-template-columns: minmax(0, 1fr); }
   .statement.cols-2 .column + .column { margin-top: 40px; }
+  /* Sur téléphone et tablette, le panneau couvre l'écran sous la barre de menu et défile seul ;
+     la page derrière est bloquée tant qu'il est ouvert */
   .panel {
-    position: fixed; inset: var(--topbar-h) 0 0 0; height: auto; z-index: 40;
-    border-left: 0; display: none;
+    position: fixed; inset: var(--topbar-h) 0 0 0; height: auto; align-self: auto; z-index: 40;
+    border-left: 0; display: none; -webkit-overflow-scrolling: touch;
   }
   .panel.is-open { display: block; }
+  body.panel-ouvert { overflow: hidden; }
+  /* Le titre et le bouton Fermer restent visibles pendant le défilement du panneau */
+  .panel-top {
+    position: sticky; top: 0; z-index: 1; margin: -28px -28px 0; padding: 16px 28px 14px;
+    background: var(--bg-raised); border-bottom: 1px solid var(--line);
+  }
+  .panel-top + * { margin-top: 20px; }
   .f-entry { grid-template-columns: minmax(0, 1fr); }
   .index-list a { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .x-cols { grid-template-columns: minmax(0, 1fr); }
@@ -486,7 +497,9 @@ mark { background: var(--selected); color: var(--text); }
   .intro h1, .page-head h1 { font-size: 30px; }
   .doc-header h1 { font-size: 27px; }
   .panel-inner { padding: 22px 16px 96px; }
-  .example-toggle { right: 16px; bottom: 16px; }
+  .panel-top { margin: -22px -16px 0; padding: 14px 16px 12px; }
+  .panel h2 { font-size: 21px; }
+  .example-toggle { right: 12px; bottom: 12px; padding: 9px 14px; font-size: 14px; }
 }
 /* Sur téléphone, le menu défile horizontalement, comme les menus de modules */
 @media (max-width: 560px) {

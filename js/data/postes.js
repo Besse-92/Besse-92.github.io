@@ -526,8 +526,8 @@ window.POSTES = {
     objectif: "Répartir le coût des investissements sur leur durée d’utilisation et anticiper les risques (prudence).",
     relations: [
       ["caf", "Réintégrées au résultat net pour calculer la CAF."],
-      ["dotations_amortissements", "Partie « amortissements » détaillée dans le tableau des immobilisations."],
-      ["provisions_rc", "La part « provisions » alimente le passif."],
+      ["dotations_amortissements", "Partie « amortissements » détaillée dans le tableau des immobilisations."],
+      ["provisions_rc", "La part « provisions » alimente le passif."],
       ["resultat_exploitation", "Retranchées de l’EBE pour obtenir le résultat d’exploitation."],
       ["dotations_nettes", "Dotations − reprises dans le tableau des flux."]
     ]
@@ -769,7 +769,7 @@ window.POSTES = {
     definition: "Ressource dégagée par l’exploitation, avant prise en compte des politiques d’amortissement, de financement et de la fiscalité sur les bénéfices. Équivalent français de l’EBITDA.",
     formule: "Valeur ajoutée + Subventions d’exploitation − Impôts et taxes − Charges de personnel",
     exemple: "3 370 + 30 − 120 − 2 000 = 1 280 k€.",
-    objectif: "Mesurer la performance économique « pure » de l’activité. Indicateur clé pour comparer des entreprises aux structures financières différentes et pour valoriser une entreprise (multiple d’EBITDA).",
+    objectif: "Mesurer la performance économique « pure » de l’activité. Indicateur clé pour comparer des entreprises aux structures financières différentes et pour valoriser une entreprise (multiple d’EBITDA).",
     relations: [
       ["caf", "Point de départ de la méthode soustractive."],
       ["resultat_exploitation", "On en déduit les dotations pour obtenir le résultat d’exploitation."],
@@ -1045,7 +1045,7 @@ window.POSTES = {
 
   tresorerie_nette: {
     nom: "Trésorerie nette (TN)",
-    definition: "Solde de trésorerie de l’entreprise. Elle résulte de l’équilibre entre FRNG et BFR et peut se calculer « par le haut » ou « par le bas » du bilan fonctionnel.",
+    definition: "Solde de trésorerie de l’entreprise. Elle résulte de l’équilibre entre FRNG et BFR et peut se calculer « par le haut » ou « par le bas » du bilan fonctionnel.",
     formule: "FRNG − BFR = Trésorerie active − Trésorerie passive",
     exemple: "1 350 − 1 150 = 200 k€ ; et 400 − 200 = 200 k€.",
     objectif: "Synthétiser l’équilibre financier : une TN positive signifie que les ressources stables financent entièrement le BFR.",
@@ -1099,7 +1099,7 @@ window.POSTES = {
 
   flux_activite: {
     nom: "Flux net de trésorerie lié à l’activité",
-    definition: "Trésorerie réellement générée par l’activité de l’exercice. Aussi appelé excédent de trésorerie d’exploitation élargi ou « cash-flow opérationnel ».",
+    definition: "Trésorerie réellement générée par l’activité de l’exercice. Aussi appelé excédent de trésorerie d’exploitation élargi ou « cash-flow opérationnel ».",
     formule: "MBA (ou CAF) − Variation du BFR",
     exemple: "945 − 145 = 800 k€.",
     objectif: "Vérifier que l’activité génère effectivement de la trésorerie. C’est l’indicateur clé pour juger la capacité à financer la croissance.",

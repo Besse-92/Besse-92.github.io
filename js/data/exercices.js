@@ -12,7 +12,7 @@
    cloture     postes du bilan au 31/12/N communiqués dans l'énoncé
    projet      projet d'investissement étudié (durée 5 ans, IS 25 %)
    emprunt     taux, durée et modalité de l'emprunt souscrit dans l'exercice
-               (montant = nouveaux emprunts ; sinon « montant » indiqué)
+               (montant = nouveaux emprunts ; sinon « montant » indiqué)
    ========================================================================== */
 
 window.EXERCICES = [

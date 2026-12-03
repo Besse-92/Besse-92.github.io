@@ -1,7 +1,7 @@
 /* ==========================================================================
    Formules complémentaires (non rattachées à une ligne de document).
    Les formules des postes (postes.js) sont ajoutées automatiquement à l'onglet
-   « Formules » ; ce fichier complète avec les outils de calcul financier.
+   « Formules » ; ce fichier complète avec les outils de calcul financier.
    { nom, formule, note, categorie, poste? }
    ========================================================================== */
 

@@ -9,8 +9,8 @@
    Un schéma vierge      : liste d'écritures, chacune liste de [sens, compte]
    ========================================================================== */
 // Les intitulés proviennent du plan de comptes officiel (js/data/pcg.js).
-// Seules figurent ici les subdivisions que le PCG laisse créer « selon la même
-// ventilation » que le compte de rang supérieur et qu'il ne liste pas.
+// Seules figurent ici les subdivisions que le PCG laisse créer « selon la même
+// ventilation » que le compte de rang supérieur et qu'il ne liste pas.
 window.COMPTES = {
   "28182": "Amortissements du matériel de transport",
   "28183": "Amortissements du matériel de bureau et matériel informatique",

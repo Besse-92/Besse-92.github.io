@@ -121,7 +121,7 @@
           <h1>Documents financiers</h1>
           <p>Les documents financiers d’une entreprise, expliqués ligne par ligne. Ouvrez un document puis cliquez sur un poste pour lire sa définition, son mode de calcul, son objectif et ses liens avec les autres postes.</p>
           <div class="search" role="search">
-            <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher un poste, par exemple « excédent brut d’exploitation » ou « BFR »" aria-label="Rechercher un poste">
+            <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher un poste, par exemple « excédent brut d’exploitation » ou « BFR »" aria-label="Rechercher un poste">
             <ul class="search-results" id="home-results" role="listbox"></ul>
           </div>
         </section>
@@ -284,7 +284,7 @@
       const top = res.slice(0, globale ? 12 : 10);
       list.innerHTML = top.length
         ? top.map((r) => `<li><a href="${r.href}"><span>${esc(r.nom)}</span><small>${esc(r.info)}</small></a></li>`).join("")
-        : `<li class="empty">Aucun résultat pour « ${esc(input.value)} ».</li>`;
+        : `<li class="empty">Aucun résultat pour « ${esc(input.value)} ».</li>`;
     }
     input.addEventListener("input", update);
     input.addEventListener("keydown", (e) => {
@@ -511,6 +511,7 @@
 
     const panel = document.getElementById("panel");
     panel.classList.toggle("is-open", !!posteId);
+    document.body.classList.toggle("panel-ouvert", !!posteId);
     panel.innerHTML = posteId ? panelHTML(doc, posteId) : emptyPanelHTML(doc);
     panel.scrollTop = 0;
 
@@ -529,7 +530,7 @@
   function emptyPanelHTML(doc) {
     return `<div class="panel-empty">
       <h2>Aucun poste sélectionné</h2>
-      <p>Choisissez une ligne du document « ${esc(doc.titre)} » pour afficher ici sa définition, son calcul, son objectif et ses relations avec les autres postes.</p>
+      <p>Choisissez une ligne du document « ${esc(doc.titre)} » pour afficher ici sa définition, son calcul, son objectif et ses relations avec les autres postes.</p>
     </div>`;
   }
 
@@ -631,7 +632,7 @@
           <h1>Formules</h1>
           <p>L’ensemble des formules de finance d’entreprise utilisées sur le site, classées par ordre alphabétique.</p>
           <div class="search" role="search">
-            <input id="f-search" type="search" autocomplete="off" placeholder="Filtrer les formules, par exemple « rentabilité » ou « actualisation »" aria-label="Filtrer les formules">
+            <input id="f-search" type="search" autocomplete="off" placeholder="Filtrer les formules, par exemple « rentabilité » ou « actualisation »" aria-label="Filtrer les formules">
           </div>
         </header>
         <nav class="alphabet" id="alphabet" aria-label="Index alphabétique"></nav>
@@ -671,7 +672,7 @@
               </article>`;
             }).join("")}
           </section>`).join("")
-        : `<p class="no-result">Aucune formule ne correspond à « ${esc(input.value)} ».</p>`;
+        : `<p class="no-result">Aucune formule ne correspond à « ${esc(input.value)} ».</p>`;
     }
 
     alpha.addEventListener("click", (e) => {
@@ -880,6 +881,7 @@
     }
     pcgRedessiner();
     panel.classList.toggle("is-open", !!pcgState.selection);
+    document.body.classList.toggle("panel-ouvert", !!pcgState.selection);
     panel.innerHTML = pcgState.selection ? pcgPanelHTML(n) : `<div class="panel-empty">
       <h2>Aucun compte sélectionné</h2>
       <p>Choisissez un compte dans la liste pour afficher sa place dans le plan, son fonctionnement, ses subdivisions et les écritures du site qui l’utilisent.</p>
@@ -1024,7 +1026,7 @@
     }).join("")}</div>`;
   }
 
-  // Première cellule d'un tableau : nature (« Actif », « Charges »…), classe (« 6 ») ou compte (« 512 Banques »)
+  // Première cellule d'un tableau : nature (« Actif », « Charges »…), classe (« 6 ») ou compte (« 512 Banques »)
   const NATURES_MOTS = { "Actif": "actif", "Passif": "cp", "Charges": "charge", "Produits": "produit" };
   function celluleNature(c) {
     const t = String(c ?? "");
@@ -1141,7 +1143,7 @@
       <div class="container">
         <header class="page-head">
           <h1>Exercices</h1>
-          <p>Choisissez les documents sur lesquels vous souhaitez travailler : l’énoncé et les questions s’adaptent à votre sélection. Le bouton CORRECTION, en bas à droite, affiche la solution complète. Le bouton « Réinitialiser l’exercice » propose une autre entreprise, parmi ${EX.length} énoncés différents.</p>
+          <p>Choisissez les documents sur lesquels vous souhaitez travailler : l’énoncé et les questions s’adaptent à votre sélection. Le bouton CORRECTION, en bas à droite, affiche la solution complète. Le bouton « Réinitialiser l’exercice » propose une autre entreprise, parmi ${EX.length} énoncés différents.</p>
         </header>
 
         <fieldset class="x-choice">
@@ -1257,7 +1259,7 @@
     applyExample();
     correctionBtn.hidden = section !== "exercices";
     applyCorrection();
-    if (!currentDoc && section !== "pcg") document.body.classList.remove("panel-full");
+    if (!currentDoc && section !== "pcg") document.body.classList.remove("panel-full", "panel-ouvert");
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === section));
     // Sur téléphone le menu défile : on y amène l'onglet actif
     const nav = document.querySelector(".nav"), actif = nav && nav.querySelector(".is-active");

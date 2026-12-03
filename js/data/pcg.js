@@ -327,7 +327,7 @@ window.PCG = {
     ["3581", "Déchets", 1],
     ["3585", "Rebuts", 1],
     ["3586", "Matières de récupération", 1],
-    ["36", "(Compte à ouvrir, le cas échéant, sous l’intitulé « Stocks provenant d’immobilisations »)", 0],
+    ["36", "(Compte à ouvrir, le cas échéant, sous l’intitulé « Stocks provenant d’immobilisations »)", 0],
     ["37", "Stocks de marchandises", 0],
     ["38", "(Le compte 38 peut être utilisé pour comptabiliser les stocks en voie d’acheminement, mis en dépôt ou donnés en consignation)", 0],
     ["39", "Dépréciations des stocks et en-cours", 0],

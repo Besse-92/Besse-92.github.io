@@ -1,7 +1,7 @@
 /* ==========================================================================
    Générateur de classeurs Excel (.xlsx) sans dépendance.
    Un .xlsx est une archive ZIP de fichiers XML ; l'archive est écrite ici
-   sans compression (méthode « stored »), ce qu'Excel accepte parfaitement.
+   sans compression (méthode « stored »), ce qu'Excel accepte parfaitement.
 
    Utilisation :
      XLSX.download("fichier.xlsx", [

@@ -5,7 +5,7 @@
    correction(v, docs)      HTML de la correction
    exportExcel(sc, docs, n, N, mode)  télécharge un classeur .xlsx (mode "vierge" ou "prerempli")
 
-   L'énoncé et la correction sont d'abord construits sous forme de « blocs »
+   L'énoncé et la correction sont d'abord construits sous forme de « blocs »
    (titres, tableaux, listes), puis rendus en HTML ou en feuilles Excel :
    l'affichage et l'export contiennent donc exactement la même chose.
    ========================================================================== */
@@ -169,7 +169,7 @@
     if (f === "ans") return s + nf2.format(a) + " ans";
     return s + nf.format(Math.round(a * 10) / 10);
   }
-  /* Écrit « a + b − c » en gérant les signes des termes */
+  /* Écrit « a + b − c » en gérant les signes des termes */
   const terms = (first, rest) => fmt(first) + rest.map((x) => (x < 0 ? " − " : " + ") + fmt(Math.abs(x))).join("");
   const P = (id) => (window.POSTES[id] ? window.POSTES[id].nom : id);
   const titreDoc = (id) => window.DOCUMENTS.find((d) => d.id === id).titre;
