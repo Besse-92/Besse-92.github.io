@@ -7,8 +7,46 @@ Double-cliquer sur `index.html`, ou servir le dossier :
 
     python3 -m http.server 8000   # puis http://localhost:8000
 
-Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel hébergeur statique
-(GitHub Pages, Netlify, Vercel, OVH…).
+Avant d’envoyer une modification sur GitHub, lancer les vérifications (données, syntaxe, sécurité) :
+
+    node outils/verifier.js
+
+## Mise en ligne et sécurité
+Le dépôt est prêt à devenir public tout en restant protégé :
+
+- **Droits d’auteur** : `LICENSE` réserve tous les droits. Le public peut lire le site et le dépôt,
+  pas reprendre le contenu. Seul le propriétaire et les collaborateurs qu’il invite peuvent modifier
+  le dépôt.
+- **Publication automatique** : `.github/workflows/publier.yml` vérifie le site à chaque envoi sur
+  `main`, puis le publie sur GitHub Pages (seulement quand le dépôt est public). Seuls `index.html`,
+  `css/`, `js/` et `fonts/` sont publiés.
+- **Sécurité du site** : politique de sécurité du contenu stricte, aucun service tiers (polices
+  hébergées dans `fonts/`), protection contre l’intégration dans un autre site. Détails dans
+  `SECURITY.md`.
+- **Mises à jour** : Dependabot propose chaque mois les nouvelles versions des actions GitHub.
+
+### Passer le dépôt en public
+1. Sur GitHub : **Settings > General > Danger Zone > Change visibility > Make public**.
+2. Appliquer les réglages de sécurité, soit avec l’outil `gh` connecté à votre compte :
+
+       bash outils/configurer-github.sh
+
+   soit à la main dans **Settings** :
+   - **Rules > Rulesets > New branch ruleset** : nom « Protection de main », Enforcement *Active*,
+     Target *Include default branch*, cocher *Restrict deletions* et *Block force pushes*.
+   - **Advanced Security** : activer *Private vulnerability reporting*, *Dependabot alerts*,
+     *Dependabot security updates*, *Secret Protection* et *Push protection*.
+   - **Actions > General** : *Allow Besse-92, and select non-Besse-92, actions and reusable
+     workflows* avec *Allow actions created by GitHub* ; *Workflow permissions* sur *Read repository
+     contents and packages permissions* ; pour les pull requests de forks, *Require approval for all
+     external contributors*.
+   - **General > Features** : décocher Wikis, Projects et Discussions.
+   - **Pages > Build and deployment > Source** : *GitHub Actions*, puis cocher *Enforce HTTPS*.
+3. Onglet **Actions** > **Vérifier et publier** > **Run workflow**. L’adresse du site s’affiche
+   dans **Settings > Pages** (de la forme `https://besse-92.github.io/finance-/`).
+
+Côté compte GitHub, activer la double authentification (**Settings > Password and authentication**)
+protège le dépôt même si le mot de passe est découvert.
 
 ## Contenu
 - Accueil : présentation, recherche dans tout le site (postes, comptes du PCG, écritures),
@@ -42,8 +80,9 @@ Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel héb
   d’une entreprise fictive, qui concordent d’un document à l’autre.
 
 ## Structure
-    index.html
+    index.html               page unique, politique de sécurité du contenu
     css/style.css            styles (thème bleu marine)
+    fonts/                   polices Inter et IBM Plex Mono (licence SIL OFL 1.1)
     js/app.js                routage, rendu, panneau de détail, recherche
     js/data/documents.js     structure et montants des documents
     js/data/postes.js        fiches des postes
@@ -55,6 +94,10 @@ Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel héb
     js/couleurs.js           code couleur : nature de chaque compte, légende
     js/emprunt.js            calcul des tableaux d’emprunt
     js/xlsx.js               génération des fichiers Excel, sans dépendance
+    outils/verifier.js       vérifications avant publication (lancées aussi par GitHub)
+    outils/configurer-github.sh  réglages de sécurité du dépôt sur GitHub
+    .github/                 workflow de publication, Dependabot, propriétaire du code
+    LICENSE, SECURITY.md     droits d’auteur, signalement des failles
 
 ## Ajouter un poste
 1. Créer sa fiche dans `js/data/postes.js` (`nom`, `definition`, `formule`, `exemple`, `objectif`, `relations`).

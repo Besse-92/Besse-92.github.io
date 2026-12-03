@@ -411,7 +411,7 @@
         ${b.lignes.map(([label, v, t, f]) => `<div class="x-row${t ? " x-" + t : ""}"><span>${esc(label)}</span><span class="x-val${v < 0 ? " neg" : ""}">${fmt(v, f)}</span></div>`).join("")}
         ${b.note ? `<p class="x-note">${esc(b.note)}</p>` : ""}
       </div>`;
-      case "multi": return `<div class="x-table x-multi" style="--n:${b.entetes.length}">
+      case "multi": return `<div class="x-table x-multi n-${b.entetes.length}">
         <div class="x-row x-head-row"><span>En k€</span>${b.entetes.map((h) => `<span class="x-val">${esc(h)}</span>`).join("")}</div>
         ${b.lignes.map(([label, arr, t, f]) => `<div class="x-row${t ? " x-" + t : ""}"><span>${esc(label)}</span>${arr.map((x) => `<span class="x-val${x < 0 ? " neg" : ""}">${x === null ? "" : fmt(x, f)}</span>`).join("")}</div>`).join("")}
       </div>`;

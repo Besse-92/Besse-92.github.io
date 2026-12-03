@@ -1,0 +1,19 @@
+# Fichiers système et d'éditeur
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Dossiers de travail locaux
+node_modules/
+_site/
+
+# Fichiers Excel exportés depuis le site
+*.xlsx
+
+# Secrets éventuels : ne jamais les envoyer sur GitHub
+.env
+.env.*
+*.pem
+*.key

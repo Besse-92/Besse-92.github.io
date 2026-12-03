@@ -1,15 +1,27 @@
 /* ==========================================================================
-   Finance d'entreprise — application
+   Devenir un GOAT en finance et en comptabilité — application
    Routage par hash :
-     #/                       sommaire des documents
-     #/doc/<docId>            un document
-     #/doc/<docId>/<posteId>  un document avec la fiche d'un poste ouverte
-     #/formules               formulaire alphabétique
+     #/                              accueil
+     #/comptabilite/<module>/<n>     bases et écritures comptables
+     #/documents                     sommaire des documents
+     #/doc/<docId>/<posteId>         un document, avec la fiche d'un poste ouverte
+     #/exercices                     exercices corrigés et export Excel
+     #/formules                      formulaire alphabétique
+     #/pcg/<compte>                  plan comptable général
    Les montants ne sont visibles qu'après un clic sur le bouton EXEMPLE
    (classe "show-example" sur <body>).
    ========================================================================== */
 (function () {
   "use strict";
+
+  // Le site refuse de s'afficher à l'intérieur d'une page d'un autre site
+  // (protection contre le détournement de clics ; GitHub Pages ne permet pas
+  // d'envoyer l'en-tête frame-ancestors).
+  if (window.top !== window.self) {
+    document.documentElement.textContent = "";
+    try { window.top.location.replace(window.self.location.href); } catch (e) { /* navigation bloquée par le cadre */ }
+    return;
+  }
 
   const DOCS = window.DOCUMENTS;
   const POSTES = window.POSTES;
@@ -313,7 +325,7 @@
 
   function tableauHTML(t) {
     return `<div class="table-wrap">
-      <div class="multi" style="--n:${t.entetes.length}">
+      <div class="multi n-${t.entetes.length}">
         <div class="row row-head">
           <span class="row-label">En ${esc(ENT.unite)}</span>
           ${t.entetes.map((h) => `<span class="row-value">${esc(h)}</span>`).join("")}
@@ -804,7 +816,7 @@
       const enfantsVisibles = x.enfants.filter((e) => pcgState.fac || !PCG_INDEX[e].fac).length;
       const ouvert = v.ouverts.has(n);
       const num = qNum && n.startsWith(qNum) ? `<mark>${esc(qNum)}</mark>${esc(n.slice(qNum.length))}` : esc(n);
-      return `<div class="pcg-item${x.classe ? " is-classe" : ""}${x.fac ? " is-fac" : ""}${pcgState.selection === n ? " is-selected" : ""}" style="--d:${x.d}" data-n="${n}">
+      return `<div class="pcg-item${x.classe ? " is-classe" : ""}${x.fac ? " is-fac" : ""}${pcgState.selection === n ? " is-selected" : ""} d-${x.d}" data-n="${n}">
         ${enfantsVisibles && !v.recherche ? `<button type="button" class="pcg-toggle" data-toggle="${n}" aria-expanded="${ouvert}" aria-label="${ouvert ? "Replier" : "Déplier"} le compte ${n}">${ouvert ? "−" : "+"}</button>` : `<span class="pcg-toggle-vide"></span>`}
         <a class="pcg-link" href="#/pcg/${n}">
           <span class="pcg-num ${cc(n)}">${x.classe ? "Classe " + num : num}</span>
@@ -840,7 +852,7 @@
       ${x.classe ? `<section class="block"><h3>Contenu de la classe</h3><p>${esc(cl.description)}</p></section>` : `
       <section class="block">
         <h3>Lecture du numéro</h3>
-        <ul class="pcg-chaine">${chaine.map((a) => `<li style="--d:${PCG_INDEX[a].d}">${a === n ? `<b class="${cc(a)}">${esc(a)}</b> ${esc(PCG_INDEX[a].nom)}` : `<a class="${cc(a)}" href="#/pcg/${a}">${PCG_INDEX[a].classe ? "Classe " + esc(a) : esc(a)}</a> ${esc(PCG_INDEX[a].nom)}`}</li>`).join("")}</ul>
+        <ul class="pcg-chaine">${chaine.map((a) => `<li class="d-${PCG_INDEX[a].d}">${a === n ? `<b class="${cc(a)}">${esc(a)}</b> ${esc(PCG_INDEX[a].nom)}` : `<a class="${cc(a)}" href="#/pcg/${a}">${PCG_INDEX[a].classe ? "Classe " + esc(a) : esc(a)}</a> ${esc(PCG_INDEX[a].nom)}`}</li>`).join("")}</ul>
         <p class="pcg-note">Chaque chiffre ajouté précise le compte de rang supérieur. Le premier chiffre donne la classe, les deux premiers le groupe.</p>
       </section>`}
 

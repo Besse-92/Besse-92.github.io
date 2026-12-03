@@ -1,0 +1,61 @@
+# Vérifie le site à chaque envoi, puis le publie sur GitHub Pages depuis main.
+# La publication ne se fait que lorsque le dépôt est public (GitHub Pages n'est
+# pas disponible pour un dépôt privé avec un compte gratuit) ; tant qu'il est
+# privé, seule la vérification tourne.
+# Les actions sont figées sur un commit précis (et non sur une étiquette qui
+# peut être déplacée) ; Dependabot propose les mises à jour.
+name: Vérifier et publier
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    name: Vérifier le site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Syntaxe, données et règles de sécurité
+        run: node outils/verifier.js
+
+  publier:
+    name: Publier sur GitHub Pages
+    needs: verifier
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assembler uniquement les fichiers du site
+        run: |
+          mkdir _site
+          cp -r index.html css js fonts _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
