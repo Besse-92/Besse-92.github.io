@@ -84,7 +84,8 @@ else {
   }
   if (/unsafe-(inline|eval)|https?:|\*/.test(csp)) erreur("index.html : la politique de sécurité ne doit autoriser ni code en ligne ni autre site");
 }
-if (/<(script|link)[^>]+(src|href)="(https?:)?\/\//i.test(html)) erreur("index.html : ressource chargée depuis un autre site");
+// (la balise canonical ne charge rien : elle indique seulement l'adresse officielle du site)
+if (/<script[^>]+src="(https?:)?\/\//i.test(html) || /<link(?![^>]*rel="canonical")[^>]+href="(https?:)?\/\//i.test(html)) erreur("index.html : ressource chargée depuis un autre site");
 if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) erreur("index.html : script en ligne");
 if (/\son[a-z]+="/i.test(html)) erreur("index.html : gestionnaire d'événement en ligne");
 for (const f of fichiersJS) {

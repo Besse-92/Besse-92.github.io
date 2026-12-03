@@ -19,7 +19,7 @@ Le dépôt est prêt à devenir public tout en restant protégé :
   le dépôt.
 - **Publication automatique** : `.github/workflows/publier.yml` vérifie le site à chaque envoi sur
   `main`, puis le publie sur GitHub Pages (seulement quand le dépôt est public). Seuls `index.html`,
-  `css/`, `js/` et `fonts/` sont publiés.
+  `css/`, `js/`, `fonts/` et `images/` sont publiés.
 - **Sécurité du site** : politique de sécurité du contenu stricte, aucun service tiers (polices
   hébergées dans `fonts/`), protection contre l’intégration dans un autre site. Détails dans
   `SECURITY.md`.
@@ -43,7 +43,7 @@ Le dépôt est prêt à devenir public tout en restant protégé :
    - **General > Features** : décocher Wikis, Projects et Discussions.
    - **Pages > Build and deployment > Source** : *GitHub Actions*, puis cocher *Enforce HTTPS*.
 3. Onglet **Actions** > **Vérifier et publier** > **Run workflow**. L’adresse du site s’affiche
-   dans **Settings > Pages** (de la forme `https://besse-92.github.io/finance-/`).
+   dans **Settings > Pages** : `https://besse-92.github.io/Finance-/` (majuscule comprise).
 
 Côté compte GitHub, activer la double authentification (**Settings > Password and authentication**)
 protège le dépôt même si le mot de passe est découvert.
@@ -83,6 +83,7 @@ protège le dépôt même si le mot de passe est découvert.
     index.html               page unique, politique de sécurité du contenu
     css/style.css            styles (thème bleu marine)
     fonts/                   polices Inter et IBM Plex Mono (licence SIL OFL 1.1)
+    images/                  icône du site et image d’aperçu des liens partagés
     js/app.js                routage, rendu, panneau de détail, recherche
     js/data/documents.js     structure et montants des documents
     js/data/postes.js        fiches des postes
