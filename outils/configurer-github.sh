@@ -12,7 +12,7 @@
 # ============================================================================
 set -euo pipefail
 
-REPO="${1:-Besse-92/finance-}"
+REPO="${1:-Besse-92/Besse-92.github.io}"
 ok()   { printf '  fait       %s\n' "$1"; }
 plus() { printf '  plus tard  %s\n' "$1"; }
 echec(){ printf '  ÉCHEC      %s\n' "$1"; }

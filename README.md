@@ -43,7 +43,7 @@ Le dépôt est prêt à devenir public tout en restant protégé :
    - **General > Features** : décocher Wikis, Projects et Discussions.
    - **Pages > Build and deployment > Source** : *GitHub Actions*, puis cocher *Enforce HTTPS*.
 3. Onglet **Actions** > **Vérifier et publier** > **Run workflow**. L’adresse du site s’affiche
-   dans **Settings > Pages** : `https://besse-92.github.io/Finance-/` (majuscule comprise).
+   dans **Settings > Pages** : `https://besse-92.github.io/`.
 
 Côté compte GitHub, activer la double authentification (**Settings > Password and authentication**)
 protège le dépôt même si le mot de passe est découvert.
