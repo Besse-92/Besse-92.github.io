@@ -1247,6 +1247,11 @@
     applyCorrection();
     if (!currentDoc && section !== "pcg") document.body.classList.remove("panel-full");
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === section));
+    // Sur téléphone le menu défile : on y amène l'onglet actif
+    const nav = document.querySelector(".nav"), actif = nav && nav.querySelector(".is-active");
+    if (nav && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft = actif ? actif.offsetLeft - nav.offsetLeft - (nav.clientWidth - actif.offsetWidth) / 2 : 0;
+    }
   }
 
   document.addEventListener("keydown", (e) => {
