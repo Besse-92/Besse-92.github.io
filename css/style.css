@@ -539,7 +539,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .parcours-titre { font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
 .parcours-texte { color: var(--text-2); font-size: 15.5px; max-width: 64ch; }
 .parcours-lien { justify-self: end; font-size: 14px; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
-.parcours a:hover { background: var(--bg-hover); }
+/* Le survol s'étend sur toute la largeur de la page */
+.parcours a:hover { background: var(--bg-hover); box-shadow: 0 0 0 100vmax var(--bg-hover); clip-path: inset(0 -100vmax); }
 .parcours a:hover .parcours-lien { color: var(--text); text-decoration-color: var(--text); }
 .parcours a:focus-visible { outline-offset: -2px; }
 

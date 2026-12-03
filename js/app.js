@@ -150,10 +150,10 @@
     });
     const parcours = [
       ["#/comptabilite", "Comptabilité", `Les bases expliquées depuis zéro : actif, passif, débit, crédit et partie double. Viennent ensuite ${nbEcritures} écritures courantes, chacune avec son schéma comptable et un exemple chiffré.`],
-      ["#/pcg", "Plan comptable général", `Les ${PCGD.comptes.length} comptes du plan officiel en arborescence, avec pour chacun sa lecture, son fonctionnement et les écritures qui l’utilisent.`],
       ["#/documents", "Documents financiers", `Bilan, compte de résultat, soldes intermédiaires de gestion, flux de trésorerie : ${DOCS.length} documents décomposés en ${nbPostes} postes, chacun avec sa définition, son calcul et son objectif.`],
+      ["#/exercices", "Exercices", `${EX.length} entreprises, ${EX.length} énoncés corrigés. Choisissez les documents à travailler et exportez vos trames vers Excel, vierges ou préremplies.`],
       ["#/formules", "Formules", `Les ${FORMULES_ALL.length} formules utiles en finance d’entreprise, classées de A à Z, avec un lien vers le poste correspondant.`],
-      ["#/exercices", "Exercices", `${EX.length} entreprises, ${EX.length} énoncés corrigés. Choisissez les documents à travailler et exportez vos trames vers Excel, vierges ou préremplies.`]
+      ["#/pcg", "Plan comptable général", `Les ${PCGD.comptes.length} comptes du plan officiel en arborescence, avec pour chacun sa lecture, son fonctionnement et les écritures qui l’utilisent.`]
     ];
     app.innerHTML = `
       <div class="accueil">
@@ -167,7 +167,7 @@
             </div>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#/comptabilite">Commencer par les bases</a>
-              <a class="btn" href="#/doc/bilan">Ouvrir le bilan</a>
+              <a class="btn" href="#/documents">Découvrir les documents financiers</a>
             </div>
           </div>
           <figure class="hero-figure" aria-label="Les deux égalités fondamentales de la comptabilité">
@@ -177,25 +177,24 @@
             <div class="equation">
               <span>Résultat</span><span class="eq-op">=</span><span class="c-produit">Produits</span><span class="eq-op">−</span><span class="c-charge">Charges</span>
             </div>
-            <figcaption>Toute la comptabilité repose sur ces deux égalités. Le bilan décrit la première à un instant t, le compte de résultat mesure la seconde sur l’exercice, et le résultat relie les deux en venant s’ajouter aux capitaux propres.</figcaption>
           </figure>
         </section>
 
         <section class="container accueil-chiffres" aria-label="Contenu du site">
           <dl>
+            <div><dt>${nbEcritures}</dt><dd>écritures types</dd></div>
             <div><dt>${DOCS.length}</dt><dd>documents financiers</dd></div>
             <div><dt>${nbPostes}</dt><dd>postes expliqués</dd></div>
-            <div><dt>${PCGD.comptes.length}</dt><dd>comptes du PCG</dd></div>
-            <div><dt>${nbEcritures}</dt><dd>écritures types</dd></div>
-            <div><dt>${FORMULES_ALL.length}</dt><dd>formules</dd></div>
             <div><dt>${EX.length}</dt><dd>exercices corrigés</dd></div>
+            <div><dt>${FORMULES_ALL.length}</dt><dd>formules</dd></div>
+            <div><dt>${PCGD.comptes.length}</dt><dd>comptes du PCG</dd></div>
           </dl>
         </section>
 
         <section class="container accueil-section">
           <div class="accueil-head">
             <h2>Par où commencer</h2>
-            <p>Le site se lit dans l’ordre des onglets. Les bases de la comptabilité donnent le vocabulaire, le plan comptable donne les comptes, les documents montrent ce que l’on en tire et les exercices permettent de s’entraîner.</p>
+            <p>Le site se lit dans l’ordre des onglets. Les bases de la comptabilité donnent le vocabulaire, les documents montrent ce que l’on tire des comptes, les exercices permettent de s’entraîner, et les formules comme le plan comptable servent de référence à tout moment.</p>
           </div>
           <ul class="parcours">
             ${parcours.map(([href, titre, texte]) => `
@@ -228,7 +227,7 @@
               <p class="pied-texte">Plan de comptes conforme au règlement ANC n° 2014-03, version consolidée au 1er janvier 2026. Les montants des exemples et des exercices sont ceux d’entreprises fictives, construits pour être cohérents d’un document à l’autre.</p>
             </div>
             <nav class="pied-nav" aria-label="Plan du site">
-              <a href="#/comptabilite">Comptabilité</a><a href="#/pcg">Plan comptable général</a><a href="#/documents">Documents financiers</a><a href="#/formules">Formules</a><a href="#/exercices">Exercices</a>
+              <a href="#/comptabilite">Comptabilité</a><a href="#/documents">Documents financiers</a><a href="#/exercices">Exercices</a><a href="#/formules">Formules</a><a href="#/pcg">Plan comptable général</a>
             </nav>
           </div>
         </footer>
