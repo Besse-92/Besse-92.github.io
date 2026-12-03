@@ -1,0 +1,441 @@
+/* ==========================================================================
+   Finance d'entreprise — application
+   Routage par hash :
+     #/                       sommaire des documents
+     #/doc/<docId>            un document
+     #/doc/<docId>/<posteId>  un document avec la fiche d'un poste ouverte
+     #/formules               formulaire alphabétique
+   Les montants ne sont visibles qu'après un clic sur le bouton EXEMPLE
+   (classe "show-example" sur <body>).
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const DOCS = window.DOCUMENTS;
+  const POSTES = window.POSTES;
+  const ENT = window.ENTREPRISE;
+  const app = document.getElementById("app");
+  const exampleBtn = document.getElementById("example-toggle");
+
+  /* ---------- Utilitaires ---------- */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const nl2br = (s) => esc(s).replace(/\n/g, "<br>");
+  const docById = (id) => DOCS.find((d) => d.id === id);
+
+  const nf1 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf4 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+
+  function fmt(v, f) {
+    if (v === null || v === undefined) return "";
+    const sign = v < 0 ? "−" : "";
+    const a = Math.abs(v);
+    switch (f) {
+      case "pct": return sign + nf1.format(a) + " %";
+      case "j": return sign + nf1.format(a) + " j";
+      case "x": return sign + nf2.format(a);
+      case "x4": return sign + nf4.format(a);
+      case "ans": return sign + nf2.format(a) + " ans";
+      default: return sign + nf1.format(a);
+    }
+  }
+
+  /* ---------- Index : documents dans lesquels apparaît chaque poste ---------- */
+  function eachLine(doc, fn) {
+    (doc.colonnes || []).forEach((c) => c.sections.forEach((s) => s.lignes.forEach(fn)));
+    if (doc.tableau) doc.tableau.lignes.forEach(fn);
+    (doc.synthese || []).forEach((s) => s.lignes.forEach(fn));
+  }
+  const OCC = {};
+  DOCS.forEach((doc) => eachLine(doc, (l) => {
+    OCC[l.p] = OCC[l.p] || [];
+    if (!OCC[l.p].includes(doc.id)) OCC[l.p].push(doc.id);
+  }));
+  const firstLine = (doc, p) => { let found = null; eachLine(doc, (l) => { if (!found && l.p === p) found = l; }); return found; };
+
+  function posteHref(id, currentDoc) {
+    const docs = OCC[id] || [];
+    if (currentDoc && docs.includes(currentDoc)) return `#/doc/${currentDoc}/${id}`;
+    return docs.length ? `#/doc/${docs[0]}/${id}` : null;
+  }
+
+  /* ---------- Bouton EXEMPLE ---------- */
+  let showExample = false;
+  function applyExample() {
+    document.body.classList.toggle("show-example", showExample);
+    exampleBtn.setAttribute("aria-pressed", String(showExample));
+    exampleBtn.title = showExample ? "Masquer les montants de l’exemple" : "Afficher les montants d’une entreprise exemple";
+  }
+  exampleBtn.addEventListener("click", () => { showExample = !showExample; applyExample(); });
+
+  /* ======================================================================
+     SOMMAIRE
+     ====================================================================== */
+  function renderHome() {
+    const groupes = [];
+    DOCS.forEach((d) => {
+      let g = groupes.find((x) => x.nom === d.groupe);
+      if (!g) groupes.push((g = { nom: d.groupe, docs: [] }));
+      g.docs.push(d);
+    });
+
+    app.innerHTML = `
+      <div class="container">
+        <section class="intro">
+          <h1>Finance d’entreprise</h1>
+          <p>Les documents financiers d’une entreprise, expliqués ligne par ligne. Ouvrez un document puis cliquez sur un poste pour lire sa définition, son mode de calcul, son objectif et ses liens avec les autres postes.</p>
+          <div class="search" role="search">
+            <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher un poste, par exemple « excédent brut d’exploitation » ou « BFR »" aria-label="Rechercher un poste">
+            <ul class="search-results" id="home-results" role="listbox"></ul>
+          </div>
+        </section>
+
+        ${groupes.map((g) => `
+          <section class="index-group">
+            <h2>${esc(g.nom)}</h2>
+            <ul class="index-list">
+              ${g.docs.map((d) => `
+                <li><a href="#/doc/${d.id}">
+                  <span class="index-title">${esc(d.titre)}</span>
+                  <span class="index-desc">${esc(d.sousTitre)}</span>
+                </a></li>`).join("")}
+            </ul>
+          </section>`).join("")}
+
+        <p class="home-foot">Les documents sont présentés sans montants. Dans chaque document, le bouton EXEMPLE en bas à droite de l’écran affiche les chiffres d’une entreprise fictive ; ces chiffres concordent d’un document à l’autre, ce qui permet de suivre un même montant du compte de résultat jusqu’au bilan ou au tableau des flux.</p>
+      </div>`;
+
+    setupHomeSearch();
+  }
+
+  function setupHomeSearch() {
+    const input = document.getElementById("home-search");
+    const list = document.getElementById("home-results");
+    let active = -1;
+    const entries = Object.entries(POSTES).filter(([id]) => OCC[id]);
+
+    function update() {
+      const q = norm(input.value.trim());
+      active = -1;
+      if (!q) { list.innerHTML = ""; return; }
+      const res = entries
+        .map(([id, p]) => {
+          const n = norm(p.nom);
+          const score = n.startsWith(q) ? 0 : n.split(/[\s(’'-]+/).some((w) => w.startsWith(q)) ? 1 : n.includes(q) ? 2 : norm(p.definition).includes(q) ? 3 : -1;
+          return { id, p, score };
+        })
+        .filter((r) => r.score >= 0)
+        .sort((a, b) => a.score - b.score || a.p.nom.localeCompare(b.p.nom, "fr"))
+        .slice(0, 10);
+      list.innerHTML = res.length
+        ? res.map((r) => `<li><a href="${posteHref(r.id)}"><span>${esc(r.p.nom)}</span><small>${OCC[r.id].map((d) => esc(docById(d).titre)).join(", ")}</small></a></li>`).join("")
+        : `<li class="empty">Aucun poste ne correspond à « ${esc(input.value)} ».</li>`;
+    }
+    input.addEventListener("input", update);
+    input.addEventListener("keydown", (e) => {
+      const links = [...list.querySelectorAll("a")];
+      if (!links.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+        links.forEach((a, i) => a.classList.toggle("is-active", i === active));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        location.hash = links[Math.max(active, 0)].getAttribute("href");
+      }
+    });
+  }
+
+  /* ======================================================================
+     DOCUMENT
+     ====================================================================== */
+  let currentDoc = null;
+
+  function rowHTML(l) {
+    const p = POSTES[l.p];
+    return `<button type="button" class="row${l.t ? " row--" + l.t : ""}" data-p="${l.p}">
+      <span class="row-label">${esc(l.label || p.nom)}</span>
+      <span class="row-value${l.v < 0 ? " neg" : ""}">${fmt(l.v, l.f)}</span>
+    </button>`;
+  }
+
+  const sectionsHTML = (sections) => sections.map((s) => `
+    <div class="section">
+      ${s.titre ? `<h3 class="section-title">${esc(s.titre)}</h3>` : ""}
+      ${s.lignes.map(rowHTML).join("")}
+    </div>`).join("");
+
+  function tableauHTML(t) {
+    return `<div class="table-wrap">
+      <div class="multi" style="--n:${t.entetes.length}">
+        <div class="row row-head">
+          <span class="row-label">En ${esc(ENT.unite)}</span>
+          ${t.entetes.map((h) => `<span class="row-value">${esc(h)}</span>`).join("")}
+        </div>
+        ${t.lignes.map((l) => `
+          <button type="button" class="row${l.t ? " row--" + l.t : ""}" data-p="${l.p}">
+            <span class="row-label">${esc(l.label || POSTES[l.p].nom)}</span>
+            ${l.v.map((v) => `<span class="row-value${v < 0 ? " neg" : ""}">${v === null ? "" : fmt(v, l.f)}</span>`).join("")}
+          </button>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  function renderDoc(docId, posteId) {
+    const doc = docById(docId);
+    if (!doc) return renderHome();
+
+    if (currentDoc !== docId || !document.getElementById("panel")) {
+      currentDoc = docId;
+      const cols = doc.colonnes || [];
+      app.innerHTML = `
+        <div class="doc-layout">
+          <div class="doc-main">
+            <nav class="doc-nav" aria-label="Documents">
+              ${DOCS.map((d) => `<a href="#/doc/${d.id}" class="${d.id === docId ? "is-active" : ""}">${esc(d.titre)}</a>`).join("")}
+            </nav>
+            <header class="doc-header">
+              <h1>${esc(doc.titre)}</h1>
+              <p>${esc(doc.description)}</p>
+              <p class="how">Cliquez sur une ligne pour ouvrir la fiche du poste. Les postes qui lui sont liés apparaissent alors en bleu clair.</p>
+              <p class="example-note">Montants de l’exemple : ${esc(ENT.nom)}, ${esc(ENT.exercice)}, en milliers d’euros.${doc.exempleNote ? " " + esc(doc.exempleNote) : ""}</p>
+            </header>
+
+            ${doc.tableau ? tableauHTML(doc.tableau) : `
+              <div class="statement${cols.length > 1 ? " cols-2" : ""}">
+                ${cols.map((c) => `
+                  <div class="column">
+                    ${c.titre ? `<h2 class="column-title">${esc(c.titre)}</h2>` : ""}
+                    ${sectionsHTML(c.sections)}
+                  </div>`).join("")}
+              </div>`}
+
+            ${doc.synthese ? `<div class="synthese">${sectionsHTML(doc.synthese)}</div>` : ""}
+          </div>
+          <aside class="panel" id="panel" aria-live="polite"></aside>
+        </div>`;
+
+      app.querySelector(".doc-main").addEventListener("click", (e) => {
+        const row = e.target.closest(".row[data-p]");
+        if (!row) return;
+        const p = row.dataset.p;
+        const selected = (location.hash.split("/")[3] || "") === p;
+        location.hash = selected ? `#/doc/${docId}` : `#/doc/${docId}/${p}`;
+      });
+      window.scrollTo(0, 0);
+      const active = app.querySelector(".doc-nav .is-active");
+      if (active) active.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+
+    select(doc, POSTES[posteId] ? posteId : null);
+  }
+
+  function select(doc, posteId) {
+    const related = new Set(posteId ? (POSTES[posteId].relations || []).map((r) => r[0]) : []);
+    app.querySelectorAll(".row[data-p]").forEach((r) => {
+      r.classList.toggle("is-selected", r.dataset.p === posteId);
+      r.classList.toggle("is-related", r.dataset.p !== posteId && related.has(r.dataset.p));
+      r.setAttribute("aria-pressed", r.dataset.p === posteId ? "true" : "false");
+    });
+
+    const panel = document.getElementById("panel");
+    panel.classList.toggle("is-open", !!posteId);
+    panel.innerHTML = posteId ? panelHTML(doc, posteId) : emptyPanelHTML(doc);
+    panel.scrollTop = 0;
+
+    if (posteId) {
+      panel.querySelector(".close").addEventListener("click", () => { location.hash = `#/doc/${doc.id}`; });
+      const row = app.querySelector(`.row[data-p="${posteId}"]`);
+      if (row && window.innerWidth > 900) {
+        const r = row.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > window.innerHeight) row.scrollIntoView({ block: "center" });
+      }
+    }
+  }
+
+  function emptyPanelHTML(doc) {
+    return `<div class="panel-empty">
+      <h2>Aucun poste sélectionné</h2>
+      <p>Choisissez une ligne du document « ${esc(doc.titre)} » pour afficher ici sa définition, son calcul, son objectif et ses relations avec les autres postes.</p>
+    </div>`;
+  }
+
+  function panelHTML(doc, id) {
+    const p = POSTES[id];
+    const line = firstLine(doc, id);
+    let amount = "";
+    if (line) {
+      if (Array.isArray(line.v)) {
+        const heads = doc.tableau.entetes;
+        amount = `<div class="amount amount-series">${line.v.map((v, i) => v === null ? "" : `${esc(heads[i])} : ${fmt(v, line.f)}`).filter(Boolean).join("<br>")}</div>`;
+      } else {
+        amount = `<div class="amount">${fmt(line.v, line.f)}${line.f ? "" : `<small>${esc(ENT.unite)}</small>`}</div>`;
+      }
+    }
+
+    const relations = (p.relations || [])
+      .filter(([rid]) => POSTES[rid])
+      .map(([rid, note]) => {
+        const href = posteHref(rid, doc.id);
+        const name = esc(POSTES[rid].nom);
+        return `<li>${href ? `<a href="${href}">${name}</a>` : name}${note ? `<span>${esc(note)}</span>` : ""}</li>`;
+      }).join("");
+
+    const autres = (OCC[id] || []).filter((d) => d !== doc.id)
+      .map((d) => `<a href="#/doc/${d}/${id}">${esc(docById(d).titre)}</a>`).join(", ");
+
+    return `<div class="panel-inner">
+      <div class="panel-top">
+        <h2>${esc(p.nom)}</h2>
+        <button class="close" type="button">Fermer</button>
+      </div>
+      ${amount}
+
+      <section class="block">
+        <h3>Définition</h3>
+        <p>${esc(p.definition)}</p>
+      </section>
+
+      <section class="block">
+        <h3>Calcul</h3>
+        ${p.formule ? `<div class="formula">${nl2br(p.formule)}</div>` : `<p>Ce poste ne se calcule pas : son montant est relevé directement dans la comptabilité.</p>`}
+        ${p.exemple ? `<p class="example"><b>Avec l’exemple :</b>${esc(p.exemple)}</p>` : ""}
+        ${p.comptes ? `<p class="comptes">Plan comptable général : ${esc(p.comptes)}.</p>` : ""}
+      </section>
+
+      <section class="block">
+        <h3>Objectif</h3>
+        <p>${esc(p.objectif)}</p>
+      </section>
+
+      ${relations ? `<section class="block"><h3>Relations avec les autres postes</h3><ul class="relations">${relations}</ul></section>` : ""}
+
+      ${autres ? `<section class="block"><h3>Autres documents</h3><p class="doc-links">Ce poste figure aussi dans : ${autres}.</p></section>` : ""}
+    </div>`;
+  }
+
+  /* ======================================================================
+     FORMULES
+     ====================================================================== */
+  function buildFormules() {
+    const out = [];
+    const seen = new Set();
+    Object.entries(POSTES).forEach(([id, p]) => {
+      if (!p.formule) return;
+      out.push({ nom: p.nom, formule: p.formule, note: p.definition, poste: id, categorie: OCC[id] ? docById(OCC[id][0]).titre : "" });
+      seen.add(norm(p.nom));
+    });
+    window.FORMULES.forEach((f) => { if (!seen.has(norm(f.nom))) out.push(f); });
+    return out.sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }));
+  }
+  const FORMULES_ALL = buildFormules();
+  const letterOf = (s) => norm(s).replace(/[^a-z]/g, "").charAt(0).toUpperCase() || "#";
+
+  function highlight(text, q) {
+    const safe = esc(text);
+    if (!q) return safe.replace(/\n/g, "<br>");
+    const nText = norm(safe);
+    let out = "", i = 0;
+    for (;;) {
+      const k = nText.indexOf(q, i);
+      if (k < 0) { out += safe.slice(i); break; }
+      out += safe.slice(i, k) + "<mark>" + safe.slice(k, k + q.length) + "</mark>";
+      i = k + q.length;
+    }
+    return out.replace(/\n/g, "<br>");
+  }
+
+  function renderFormules() {
+    currentDoc = null;
+    app.innerHTML = `
+      <div class="container">
+        <header class="page-head">
+          <h1>Formules</h1>
+          <p>L’ensemble des formules de finance d’entreprise utilisées sur le site, classées par ordre alphabétique.</p>
+          <div class="search" role="search">
+            <input id="f-search" type="search" autocomplete="off" placeholder="Filtrer les formules, par exemple « rentabilité » ou « actualisation »" aria-label="Filtrer les formules">
+          </div>
+        </header>
+        <nav class="alphabet" id="alphabet" aria-label="Index alphabétique"></nav>
+        <div id="f-list"></div>
+        <div class="footer-space"></div>
+      </div>`;
+
+    const input = document.getElementById("f-search");
+    const list = document.getElementById("f-list");
+    const alpha = document.getElementById("alphabet");
+
+    function update() {
+      const q = norm(input.value.trim());
+      const items = q
+        ? FORMULES_ALL.filter((f) => norm(f.nom + " " + f.formule + " " + (f.note || "") + " " + (f.categorie || "")).includes(q))
+        : FORMULES_ALL;
+
+      const groups = {};
+      items.forEach((f) => { (groups[letterOf(f.nom)] = groups[letterOf(f.nom)] || []).push(f); });
+
+      alpha.innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((L) =>
+        `<button type="button" data-l="${L}" ${groups[L] ? "" : "disabled"}>${L}</button>`).join("");
+
+      list.innerHTML = items.length
+        ? Object.keys(groups).sort().map((L) => `
+          <section class="letter-group" id="lettre-${L}">
+            <h2>${L}</h2>
+            ${groups[L].map((f) => {
+              const href = f.poste ? posteHref(f.poste) : null;
+              return `<article class="f-entry">
+                <h3>${highlight(f.nom, q)}${f.categorie ? `<span class="f-cat">${esc(f.categorie)}</span>` : ""}</h3>
+                <div>
+                  <div class="formula">${highlight(f.formule, q)}</div>
+                  ${f.note ? `<p>${highlight(f.note, q)}</p>` : ""}
+                  ${href ? `<a class="f-link" href="${href}">Voir ce poste dans son document</a>` : ""}
+                </div>
+              </article>`;
+            }).join("")}
+          </section>`).join("")
+        : `<p class="no-result">Aucune formule ne correspond à « ${esc(input.value)} ».</p>`;
+    }
+
+    alpha.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-l]");
+      const target = b && document.getElementById("lettre-" + b.dataset.l);
+      if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 56 - alpha.offsetHeight });
+    });
+    input.addEventListener("input", update);
+    update();
+    window.scrollTo(0, 0);
+  }
+
+  /* ======================================================================
+     ROUTEUR
+     ====================================================================== */
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+    let section = "docs";
+    if (parts[0] === "doc") {
+      renderDoc(parts[1], parts[2]);
+      const doc = docById(parts[1]);
+      document.title = (parts[2] && POSTES[parts[2]] ? POSTES[parts[2]].nom + " | " : "") + (doc ? doc.titre : "Finance d’entreprise");
+    } else if (parts[0] === "formules") {
+      section = "formules";
+      renderFormules();
+      document.title = "Formules | Finance d’entreprise";
+    } else {
+      currentDoc = null;
+      renderHome();
+      document.title = "Finance d’entreprise";
+      window.scrollTo(0, 0);
+    }
+    exampleBtn.hidden = !currentDoc;
+    applyExample();
+    document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === section));
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && currentDoc && location.hash.split("/").length > 3) location.hash = `#/doc/${currentDoc}`;
+  });
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
