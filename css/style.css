@@ -13,10 +13,19 @@
   --text: #ffffff;
   --text-2: #d3dcea;
   --muted: #8aa0bf;
-  --accent: #7db0ff;
+  --accent: #cfdbec;
   --selected: #1b3c6b;
   --related: #11284a;
-  --neg: #ff9b8a;
+  --neg: #ff7a8a;
+  /* Code couleur : nature des comptes (voir js/couleurs.js) */
+  --c-actif: #6cb8ff;
+  --c-amort: #5e8fc2;
+  --c-cp: #c9b2ff;
+  --c-dettes: #a68bf0;
+  --c-charge: #ffa066;
+  --c-rcharge: #c98a63;
+  --c-produit: #5fd69a;
+  --c-rproduit: #4fae80;
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --topbar-h: 56px;
@@ -114,7 +123,7 @@ button { font: inherit; color: inherit; }
 
 .statement { display: grid; gap: 0 48px; }
 .statement.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.column-title { font-size: 19px; padding-bottom: 10px; border-bottom: 2px solid var(--text); }
+.column-title { font-size: 19px; padding-bottom: 10px; border-bottom: 2px solid currentColor; }
 .section-title { font-size: 14px; font-weight: 600; color: var(--text-2); padding: 22px 0 6px; }
 .synthese { margin-top: 40px; }
 
@@ -273,7 +282,7 @@ body.panel-full { overflow: hidden; }
 .x-section > h3 { font-size: 18px; margin-bottom: 4px; }
 .x-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
 .x-table { margin-top: 12px; }
-.x-table h4 { margin: 8px 0 0; font-size: 15px; padding-bottom: 8px; border-bottom: 1px solid var(--text); }
+.x-table h4 { margin: 8px 0 0; font-size: 15px; padding-bottom: 8px; border-bottom: 1px solid currentColor; }
 .x-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 4px; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 14.5px; }
 .x-val { font-family: var(--mono); font-size: 13.5px; color: var(--text); white-space: nowrap; }
 .x-val.neg { color: var(--neg); }
@@ -373,7 +382,7 @@ mark { background: var(--selected); color: var(--text); }
 
 /* Bilan */
 .cpt-bilan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 16px; }
-.cpt-bilan-head { font-weight: 600; padding-bottom: 6px; border-bottom: 2px solid var(--text); }
+.cpt-bilan-head { font-weight: 600; padding-bottom: 6px; border-bottom: 2px solid currentColor; }
 .cpt-bilan-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--text-2); }
 .cpt-bilan-row span:last-child { font-family: var(--mono); color: var(--text); }
 .cpt-bilan-row.is-total { font-weight: 600; color: var(--text); border-top: 1px solid var(--text); border-bottom: 0; }
@@ -481,3 +490,21 @@ mark { background: var(--selected); color: var(--text); }
   .jr td:nth-child(3), .jr th:nth-child(3) { padding-left: 0; }
   .jr-cr { padding-left: 18px !important; }
 }
+
+/* ---------- Code couleur (classe doublée pour primer sur les couleurs de lien) ---------- */
+.c-actif.c-actif { color: var(--c-actif); }
+.c-amort.c-amort { color: var(--c-amort); }
+.c-cp.c-cp { color: var(--c-cp); }
+.c-dettes.c-dettes { color: var(--c-dettes); }
+.c-charge.c-charge { color: var(--c-charge); }
+.c-rcharge.c-rcharge { color: var(--c-rcharge); }
+.c-produit.c-produit { color: var(--c-produit); }
+.c-rproduit.c-rproduit { color: var(--c-rproduit); }
+.legende { margin-top: 12px; font-size: 13.5px; color: var(--muted); max-width: 78ch; }
+.legende span { font-weight: 500; }
+.doc-header .legende { margin-top: 10px; }
+.section-title[class*=" c-"] { font-weight: 600; }
+/* Sur une ligne sélectionnée, le numéro repasse en blanc pour rester lisible */
+.pcg-item.is-selected .pcg-num { color: var(--text); }
+.doc-header p.legende { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.jr th.jr-cpt { font-family: var(--sans); }

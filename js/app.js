@@ -183,11 +183,14 @@
     </button>`;
   }
 
-  const sectionsHTML = (sections) => sections.map((s) => `
+  const sectionsHTML = (sections, natureColonne) => sections.map((s) => {
+    const nat = s.titre ? window.Couleurs.titre(s.titre, natureColonne) : null;
+    return `
     <div class="section">
-      ${s.titre ? `<h3 class="section-title">${esc(s.titre)}</h3>` : ""}
+      ${s.titre ? `<h3 class="section-title${nat ? " c-" + nat : ""}">${esc(s.titre)}</h3>` : ""}
       ${s.lignes.map(rowHTML).join("")}
-    </div>`).join("");
+    </div>`;
+  }).join("");
 
   function tableauHTML(t) {
     return `<div class="table-wrap">
@@ -205,6 +208,9 @@
     </div>`;
   }
 
+  // Un document est en couleur si l'un de ses titres de colonne ou de section a une nature
+  const docEnCouleur = (doc) => (doc.colonnes || []).some((c) => (c.titre && window.Couleurs.titre(c.titre)) || c.sections.some((x) => x.titre && window.Couleurs.titre(x.titre, "actif")));
+
   function renderDoc(docId, posteId) {
     const doc = docById(docId);
     if (!doc) return renderHome();
@@ -221,7 +227,8 @@
             <header class="doc-header">
               <h1>${esc(doc.titre)}</h1>
               <p>${esc(doc.description)}</p>
-              <p class="how">Cliquez sur une ligne pour ouvrir la fiche du poste. Les postes qui lui sont liés apparaissent alors en bleu clair.</p>
+              <p class="how">Cliquez sur une ligne pour ouvrir la fiche du poste. Les postes qui lui sont liés sont alors surlignés.</p>
+              ${docEnCouleur(doc) ? window.Couleurs.legende(true) : ""}
               <p class="example-note">Montants de l’exemple : ${esc(ENT.nom)}, ${esc(ENT.exercice)}, en milliers d’euros.${doc.exempleNote ? " " + esc(doc.exempleNote) : ""}</p>
             </header>
 
@@ -230,11 +237,14 @@
 
             ${doc.tableau ? tableauHTML(doc.tableau) : `
               <div class="statement${cols.length > 1 ? " cols-2" : ""}">
-                ${cols.map((c) => `
+                ${cols.map((c) => {
+                  const nat = c.titre ? window.Couleurs.titre(c.titre) : null;
+                  return `
                   <div class="column">
-                    ${c.titre ? `<h2 class="column-title">${esc(c.titre)}</h2>` : ""}
-                    ${sectionsHTML(c.sections)}
-                  </div>`).join("")}
+                    ${c.titre ? `<h2 class="column-title${nat ? " c-" + nat : ""}">${esc(c.titre)}</h2>` : ""}
+                    ${sectionsHTML(c.sections, nat)}
+                  </div>`;
+                }).join("")}
               </div>`}
 
             ${doc.synthese ? `<div class="synthese">${sectionsHTML(doc.synthese)}</div>` : ""}
@@ -586,20 +596,8 @@
     LIA: ["Compte de liaison", "Il relie les comptabilités d’établissements d’une même entreprise. Les comptes de liaison se compensent dans les comptes de l’entreprise prise dans son ensemble."],
     SPE: ["Compte spécial", "Les comptes de la classe 8 enregistrent des informations hors bilan et hors compte de résultat, comme les engagements donnés et reçus."]
   };
-  const SENS_PREFIXES = {
-    "1": "CP", "109": "A", "119": "CPD", "129": "CPD", "1209": "CPD", "139": "CPD", "15": "P", "16": "P", "169": "A", "17": "P", "18": "LIA",
-    "2": "A", "28": "AMO", "29": "AMO", "269": "P", "279": "P",
-    "3": "A", "39": "AMO",
-    "40": "P", "409": "A", "41": "A", "419": "P", "42": "P", "425": "A", "4287": "A", "43": "P", "4387": "A",
-    "44": "T", "441": "A", "442": "P", "4452": "P", "4455": "P", "4456": "A", "4457": "P", "44586": "A", "44587": "P", "446": "P", "447": "P", "4486": "P", "4487": "A",
-    "45": "T", "455": "P", "456": "A", "457": "P", "46": "T", "462": "A", "464": "P", "465": "A", "4686": "P", "4687": "A",
-    "47": "T", "48": "T", "486": "A", "487": "P", "49": "AMO",
-    "5": "A", "519": "P", "58": "VI", "59": "AMO",
-    "6": "C", "603": "VAR", "609": "RC", "619": "RC", "629": "RC", "649": "RC",
-    "7": "PR", "709": "RP", "713": "VAR",
-    "8": "SPE"
-  };
-  const sensDe = (n) => { for (let k = n.length; k >= 1; k--) { const t = SENS_PREFIXES[n.slice(0, k)]; if (t) return SENS[t]; } return null; };
+  const sensDe = (n) => { const t = window.Couleurs.type(n); return t ? SENS[t.replace(/^VAR[CP]$/, "VAR")] : null; };
+  const cc = (n) => window.Couleurs.classe(n);
 
   // Postes des documents rattachés à un compte (préfixe le plus long)
   const POSTES_PREFIXES = {
@@ -690,7 +688,7 @@
       return `<div class="pcg-item${x.classe ? " is-classe" : ""}${x.fac ? " is-fac" : ""}${pcgState.selection === n ? " is-selected" : ""}" style="--d:${x.d}" data-n="${n}">
         ${enfantsVisibles && !v.recherche ? `<button type="button" class="pcg-toggle" data-toggle="${n}" aria-expanded="${ouvert}" aria-label="${ouvert ? "Replier" : "Déplier"} le compte ${n}">${ouvert ? "−" : "+"}</button>` : `<span class="pcg-toggle-vide"></span>`}
         <a class="pcg-link" href="#/pcg/${n}">
-          <span class="pcg-num">${x.classe ? "Classe " + num : num}</span>
+          <span class="pcg-num ${cc(n)}">${x.classe ? "Classe " + num : num}</span>
           <span class="pcg-nom">${surligne(x.nom, pcgState.q)}${x.fac ? `<span class="pcg-fac">facultatif</span>` : ""}</span>
         </a>
       </div>`;
@@ -712,7 +710,7 @@
     const usages = n.length >= 2 ? usagesDe(n) : [];
     return `<div class="panel-inner">
       <div class="panel-top">
-        <h2>${x.classe ? "Classe " + esc(n) : `<span class="pcg-panel-num">${esc(n)}</span>`} ${esc(x.nom)}</h2>
+        <h2>${x.classe ? `<span class="${cc(n)}">Classe ${esc(n)}</span>` : `<span class="pcg-panel-num ${cc(n)}">${esc(n)}</span>`} ${esc(x.nom)}</h2>
         <div class="panel-actions">
           <button class="expand" type="button">Plein écran</button>
           <button class="close" type="button">Fermer</button>
@@ -723,17 +721,17 @@
       ${x.classe ? `<section class="block"><h3>Contenu de la classe</h3><p>${esc(cl.description)}</p></section>` : `
       <section class="block">
         <h3>Lecture du numéro</h3>
-        <ul class="pcg-chaine">${chaine.map((a) => `<li style="--d:${PCG_INDEX[a].d}">${a === n ? `<b>${esc(a)}</b> ${esc(PCG_INDEX[a].nom)}` : `<a href="#/pcg/${a}">${PCG_INDEX[a].classe ? "Classe " + esc(a) : esc(a)}</a> ${esc(PCG_INDEX[a].nom)}`}</li>`).join("")}</ul>
+        <ul class="pcg-chaine">${chaine.map((a) => `<li style="--d:${PCG_INDEX[a].d}">${a === n ? `<b class="${cc(a)}">${esc(a)}</b> ${esc(PCG_INDEX[a].nom)}` : `<a class="${cc(a)}" href="#/pcg/${a}">${PCG_INDEX[a].classe ? "Classe " + esc(a) : esc(a)}</a> ${esc(PCG_INDEX[a].nom)}`}</li>`).join("")}</ul>
         <p class="pcg-note">Chaque chiffre ajouté précise le compte de rang supérieur. Le premier chiffre donne la classe, les deux premiers le groupe.</p>
       </section>`}
 
-      ${sens ? `<section class="block"><h3>Fonctionnement</h3><p><b class="pcg-sens">${esc(sens[0])}.</b> ${esc(sens[1])}</p><p class="pcg-note">Règle générale ; une opération particulière peut faire apparaître un solde inhabituel.</p></section>` : ""}
+      ${sens ? `<section class="block"><h3>Fonctionnement</h3><p><b class="pcg-sens ${cc(n)}">${esc(sens[0])}.</b> ${esc(sens[1])}</p><p class="pcg-note">Règle générale ; une opération particulière peut faire apparaître un solde inhabituel.</p></section>` : ""}
 
       ${x.classe ? "" : `<section class="block"><h3>Statut dans le plan comptable</h3><p>${x.fac
         ? "Compte facultatif. Il est imprimé en italique dans le texte officiel : l’entreprise l’ouvre si elle a besoin de ce niveau de détail."
         : "Compte du plan de comptes minimal. Il est imprimé en caractères normaux dans le texte officiel."}</p></section>`}
 
-      ${enfants.length ? `<section class="block"><h3>${x.classe ? "Groupes de comptes" : "Subdivisions"}</h3><ul class="relations">${enfants.map((e) => `<li><a href="#/pcg/${e}">${esc(e)} ${esc(PCG_INDEX[e].nom)}</a>${PCG_INDEX[e].fac ? `<span>Facultatif</span>` : ""}</li>`).join("")}</ul></section>` : ""}
+      ${enfants.length ? `<section class="block"><h3>${x.classe ? "Groupes de comptes" : "Subdivisions"}</h3><ul class="relations">${enfants.map((e) => `<li><a href="#/pcg/${e}"><span class="${cc(e)}">${esc(e)}</span> ${esc(PCG_INDEX[e].nom)}</a>${PCG_INDEX[e].fac ? `<span>Facultatif</span>` : ""}</li>`).join("")}</ul></section>` : ""}
 
       ${usages.length ? `<section class="block"><h3>Écritures du module Comptabilité</h3><ul class="relations">${usages.map((u) => `<li><a href="#/comptabilite/${u.module.id}/${u.k}">${esc(u.titre)}</a><span>${esc(u.module.titre)}</span></li>`).join("")}</ul></section>` : ""}
 
@@ -784,6 +782,7 @@
             <header class="doc-header">
               <h1>Plan comptable général</h1>
               <p>La liste officielle des comptes, classe par classe. Chaque compte s’ouvre sur une fiche qui explique son numéro, son fonctionnement, ses subdivisions et les écritures du site qui l’utilisent.</p>
+              ${window.Couleurs.legende(false)}
               <p class="how">${esc(PCGD.source)}, ${esc(PCGD.version.charAt(0).toLowerCase() + PCGD.version.slice(1))}. <a class="link" href="${esc(PCGD.url)}" target="_blank" rel="noopener">Texte publié par l’Autorité des normes comptables</a>.</p>
             </header>
             <div class="pcg-tools">
@@ -846,7 +845,8 @@
   // Numéro de compte cliquable vers sa fiche dans l'onglet PCG (compte officiel le plus proche)
   const lienCompte = (c) => {
     const cible = pcgProche(c);
-    return cible ? `<a class="cpt-lien" href="#/pcg/${cible}" title="Voir le compte ${esc(cible)} dans le plan comptable">${esc(c)}</a>` : esc(c);
+    const k = cc(c);
+    return cible ? `<a class="cpt-lien ${k}" href="#/pcg/${cible}" title="Voir le compte ${esc(cible)} dans le plan comptable">${esc(c)}</a>` : `<span class="${k}">${esc(c)}</span>`;
   };
   const mt = (v) => (v === null || v === undefined ? "" : eur.format(v));
 
@@ -893,6 +893,17 @@
     }).join("")}</div>`;
   }
 
+  // Première cellule d'un tableau : nature (« Actif », « Charges »…), classe (« 6 ») ou compte (« 512 Banques »)
+  const NATURES_MOTS = { "Actif": "actif", "Passif": "cp", "Charges": "charge", "Produits": "produit" };
+  function celluleNature(c) {
+    const t = String(c ?? "");
+    const mot = Object.keys(NATURES_MOTS).find((m) => t === m || t.startsWith(m + " "));
+    if (mot) return `<span class="c-${NATURES_MOTS[mot]}">${esc(t)}</span>`;
+    const m = t.match(/^(\d+)(.*)$/);
+    if (m) return `<span class="${cc(m[1])}">${esc(m[1])}</span>${esc(m[2])}`;
+    return esc(t);
+  }
+
   function blocHTML(b) {
     switch (b.t) {
       case "p": return `<p class="cpt-p">${esc(b.x)}</p>`;
@@ -901,12 +912,12 @@
       case "dl": return `<dl class="cpt-dl">${b.items.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>`;
       case "table": return `<div class="jr-wrap"><table class="cpt-table${b.num ? " is-num" : ""}">
           <thead><tr>${b.entetes.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
-          <tbody>${b.lignes.map((l, i) => `<tr class="${b.num && i === b.lignes.length - 1 ? "is-total" : ""}">${l.map((c) => `<td>${b.num && typeof c === "number" ? mt(c) : esc(c ?? "")}</td>`).join("")}</tr>`).join("")}</tbody>
+          <tbody>${b.lignes.map((l, i) => `<tr class="${b.num && i === b.lignes.length - 1 ? "is-total" : ""}">${l.map((c, j) => `<td>${b.num && typeof c === "number" ? mt(c) : j === 0 ? celluleNature(c) : esc(c ?? "")}</td>`).join("")}</tr>`).join("")}</tbody>
         </table></div>`;
       case "journal": return journalHTML(b.ecritures, false);
       case "comptesT": return comptesTHTML(b.comptes);
       case "bilan": {
-        const col = (titre, arr) => `<div class="cpt-bilan-col"><p class="cpt-bilan-head">${titre}</p>${arr.map(([l, m], i) => `<div class="cpt-bilan-row${i === arr.length - 1 ? " is-total" : ""}"><span>${esc(l)}</span><span>${mt(m)}</span></div>`).join("")}</div>`;
+        const col = (titre, arr) => `<div class="cpt-bilan-col"><p class="cpt-bilan-head c-${titre === "Actif" ? "actif" : "cp"}">${titre}</p>${arr.map(([l, m], i) => `<div class="cpt-bilan-row${i === arr.length - 1 ? " is-total" : ""}"><span>${esc(l)}</span><span>${mt(m)}</span></div>`).join("")}</div>`;
         return `<div class="cpt-bilan">${col("Actif", b.actif)}${col("Passif", b.passif)}</div>`;
       }
       default: return "";
@@ -956,6 +967,7 @@
         <header class="page-head">
           <h1>Comptabilité</h1>
           <p>Les bases de la comptabilité générale, puis les écritures les plus courantes, module par module. Chaque écriture est présentée avec son schéma comptable vierge, puis avec un exemple chiffré où elle est passée.</p>
+          ${window.Couleurs.legende(false)}
         </header>
         <nav class="doc-nav cpt-nav" aria-label="Modules de comptabilité">
           ${COMPTA.map((x) => `<a href="#/comptabilite/${x.id}" class="${x.id === m.id ? "is-active" : ""}">${esc(x.titre)}</a>`).join("")}

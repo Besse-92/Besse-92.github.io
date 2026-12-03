@@ -31,6 +31,11 @@ Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel héb
   module Comptabilité qui l’utilisent, poste des documents qu’il alimente). Les numéros de compte
   des écritures du module Comptabilité renvoient vers leur fiche.
 - Onglet Formules : ~120 formules triées par ordre alphabétique, index A–Z et recherche.
+- Code couleur commun à tout le site, selon la nature du compte : actif en bleu (amortissements et
+  dépréciations en bleu atténué), capitaux propres en lavande clair, provisions et dettes en lavande,
+  charges en orange, produits en vert (réductions de charges ou de produits en teinte atténuée).
+  Les comptes de tiers à double sens restent en blanc. Il s’applique aux titres des documents, aux
+  numéros de compte (journal, comptes en T, PCG) et figure en légende sur les pages concernées.
 - Les documents s’affichent sans montants. Le bouton EXEMPLE (en bas à droite) affiche les chiffres
   d’une entreprise fictive, qui concordent d’un document à l’autre.
 
@@ -45,6 +50,7 @@ Pour le mettre en ligne : déposer le dossier tel quel sur n’importe quel héb
     js/data/comptabilite.js  cours de comptabilité et écritures
     js/data/pcg.js           plan de comptes officiel (ANC, 1er janvier 2026)
     js/exercices.js          calcul des documents, énoncés, corrections et export
+    js/couleurs.js           code couleur : nature de chaque compte, légende
     js/emprunt.js            calcul des tableaux d’emprunt
     js/xlsx.js               génération des fichiers Excel, sans dépendance
 

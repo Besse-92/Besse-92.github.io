@@ -407,7 +407,7 @@
       case "list": return `<ul class="x-list">${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
       case "questions": return `<section class="x-section"><h3>${esc(b.titre)}</h3><ol class="x-questions">${b.items.map(([d, q]) => `<li><strong>${esc(d)}.</strong> ${esc(q)}</li>`).join("")}</ol></section>`;
       case "table": return `<div class="x-table">
-        ${b.titre ? `<h4>${esc(b.titre)}</h4>` : ""}
+        ${b.titre ? `<h4 class="${window.Couleurs && window.Couleurs.titre(b.titre) ? "c-" + window.Couleurs.titre(b.titre) : ""}">${esc(b.titre)}</h4>` : ""}
         ${b.lignes.map(([label, v, t, f]) => `<div class="x-row${t ? " x-" + t : ""}"><span>${esc(label)}</span><span class="x-val${v < 0 ? " neg" : ""}">${fmt(v, f)}</span></div>`).join("")}
         ${b.note ? `<p class="x-note">${esc(b.note)}</p>` : ""}
       </div>`;
