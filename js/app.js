@@ -16,6 +16,7 @@
   const ENT = window.ENTREPRISE;
   const app = document.getElementById("app");
   const exampleBtn = document.getElementById("example-toggle");
+  const correctionBtn = document.getElementById("correction-toggle");
 
   /* ---------- Utilitaires ---------- */
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -68,6 +69,28 @@
     exampleBtn.title = showExample ? "Masquer les montants de l’exemple" : "Afficher les montants d’une entreprise exemple";
   }
   exampleBtn.addEventListener("click", () => { showExample = !showExample; applyExample(); });
+
+  let showCorrection = false;
+  function applyCorrection() {
+    document.body.classList.toggle("show-correction", showCorrection);
+    correctionBtn.setAttribute("aria-pressed", String(showCorrection));
+    correctionBtn.title = showCorrection ? "Masquer la correction" : "Afficher la correction de l’exercice";
+  }
+  correctionBtn.addEventListener("click", () => {
+    showCorrection = !showCorrection;
+    applyCorrection();
+    const corr = document.getElementById("x-correction");
+    if (showCorrection && corr) corr.scrollIntoView({ block: "start" });
+  });
+
+  /* Panneau de détail en pleine page */
+  let panelFull = false;
+  function applyPanelFull(panel, open) {
+    panel.classList.toggle("is-full", open && panelFull);
+    document.body.classList.toggle("panel-full", open && panelFull);
+    const b = panel.querySelector(".expand");
+    if (b) b.textContent = panelFull ? "Réduire" : "Plein écran";
+  }
 
   /* ======================================================================
      SOMMAIRE
@@ -244,8 +267,10 @@
     panel.innerHTML = posteId ? panelHTML(doc, posteId) : emptyPanelHTML(doc);
     panel.scrollTop = 0;
 
+    applyPanelFull(panel, !!posteId);
     if (posteId) {
       panel.querySelector(".close").addEventListener("click", () => { location.hash = `#/doc/${doc.id}`; });
+      panel.querySelector(".expand").addEventListener("click", () => { panelFull = !panelFull; applyPanelFull(panel, true); panel.scrollTop = 0; });
       const row = app.querySelector(`.row[data-p="${posteId}"]`);
       if (row && window.innerWidth > 900) {
         const r = row.getBoundingClientRect();
@@ -288,7 +313,10 @@
     return `<div class="panel-inner">
       <div class="panel-top">
         <h2>${esc(p.nom)}</h2>
-        <button class="close" type="button">Fermer</button>
+        <div class="panel-actions">
+          <button class="expand" type="button">Plein écran</button>
+          <button class="close" type="button">Fermer</button>
+        </div>
       </div>
       ${amount}
 
@@ -408,6 +436,75 @@
   }
 
   /* ======================================================================
+     EXERCICES
+     ====================================================================== */
+  const EX = window.EXERCICES;
+  let exIndex = 0;
+  const exDocs = new Set(DOCS.map((d) => d.id));
+
+  function renderExercices() {
+    currentDoc = null;
+    app.innerHTML = `
+      <div class="container">
+        <header class="page-head">
+          <h1>Exercices</h1>
+          <p>Choisissez les documents sur lesquels vous souhaitez travailler : l’énoncé et les questions s’adaptent à votre sélection. Le bouton CORRECTION, en bas à droite, affiche la solution complète. Le bouton « Réinitialiser l’exercice » propose une autre entreprise, parmi ${EX.length} énoncés différents.</p>
+        </header>
+
+        <fieldset class="x-choice">
+          <legend>Documents à travailler</legend>
+          <div class="x-checks">
+            ${DOCS.map((d) => `<label><input type="checkbox" value="${d.id}" ${exDocs.has(d.id) ? "checked" : ""}> ${esc(d.titre)}</label>`).join("")}
+          </div>
+          <div class="x-actions">
+            <button type="button" class="btn" id="x-all">Tout sélectionner</button>
+            <button type="button" class="btn" id="x-none">Tout désélectionner</button>
+            <button type="button" class="btn btn-primary" id="x-reset">Réinitialiser l’exercice</button>
+          </div>
+        </fieldset>
+
+        <article id="x-enonce" class="x-enonce"></article>
+        <section id="x-correction" class="x-correction"></section>
+        <div class="footer-space"></div>
+      </div>`;
+
+    const draw = () => {
+      const docs = [...exDocs];
+      const enonce = document.getElementById("x-enonce");
+      const corr = document.getElementById("x-correction");
+      if (!docs.length) {
+        enonce.innerHTML = `<p class="no-result">Sélectionnez au moins un document pour obtenir un énoncé.</p>`;
+        corr.innerHTML = "";
+        return;
+      }
+      const sc = EX[exIndex];
+      enonce.innerHTML = window.ExerciceEngine.enonce(sc, docs, exIndex + 1, EX.length);
+      corr.innerHTML = `<h2>Correction</h2>` + window.ExerciceEngine.correction(window.ExerciceEngine.compute(sc), docs);
+    };
+
+    app.querySelectorAll(".x-checks input").forEach((cb) => cb.addEventListener("change", () => {
+      cb.checked ? exDocs.add(cb.value) : exDocs.delete(cb.value);
+      draw();
+    }));
+    const setAll = (on) => {
+      app.querySelectorAll(".x-checks input").forEach((cb) => { cb.checked = on; on ? exDocs.add(cb.value) : exDocs.delete(cb.value); });
+      draw();
+    };
+    document.getElementById("x-all").addEventListener("click", () => setAll(true));
+    document.getElementById("x-none").addEventListener("click", () => setAll(false));
+    document.getElementById("x-reset").addEventListener("click", () => {
+      exIndex = (exIndex + 1) % EX.length;
+      showCorrection = false;
+      applyCorrection();
+      draw();
+      document.getElementById("x-enonce").scrollIntoView({ block: "start" });
+    });
+
+    draw();
+    window.scrollTo(0, 0);
+  }
+
+  /* ======================================================================
      ROUTEUR
      ====================================================================== */
   function route() {
@@ -421,6 +518,10 @@
       section = "formules";
       renderFormules();
       document.title = "Formules | Finance d’entreprise";
+    } else if (parts[0] === "exercices") {
+      section = "exercices";
+      renderExercices();
+      document.title = "Exercices | Finance d’entreprise";
     } else {
       currentDoc = null;
       renderHome();
@@ -429,11 +530,16 @@
     }
     exampleBtn.hidden = !currentDoc;
     applyExample();
+    correctionBtn.hidden = section !== "exercices";
+    applyCorrection();
+    if (!currentDoc) document.body.classList.remove("panel-full");
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === section));
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && currentDoc && location.hash.split("/").length > 3) location.hash = `#/doc/${currentDoc}`;
+    if (e.key !== "Escape" || !currentDoc || location.hash.split("/").length <= 3) return;
+    if (panelFull) { panelFull = false; applyPanelFull(document.getElementById("panel"), true); }
+    else location.hash = `#/doc/${currentDoc}`;
   });
 
   window.addEventListener("hashchange", route);
