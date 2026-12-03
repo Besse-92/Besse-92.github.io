@@ -3,7 +3,7 @@
    compute(sc)              calcule tous les documents à partir des données
    enonce(sc, docs, n, N)   HTML de l'énoncé pour les documents choisis
    correction(v, docs)      HTML de la correction
-   exportExcel(sc, docs, n, N, avecCorrection)  télécharge un classeur .xlsx
+   exportExcel(sc, docs, n, N, mode)  télécharge un classeur .xlsx (mode "vierge" ou "prerempli")
 
    L'énoncé et la correction sont d'abord construits sous forme de « blocs »
    (titres, tableaux, listes), puis rendus en HTML ou en feuilles Excel :
@@ -294,7 +294,7 @@
         [P("resultat_financier"), v.rfi], [P("rcai"), v.rcai, "total"],
         [P("produits_exceptionnels") + " (prix de cession)", v.prodExc], [P("charges_exceptionnelles") + ` (dont VNC : ${fmt(v.vnc)})`, v.chargesExc],
         [P("resultat_exceptionnel"), v.rexc, "st"], [P("participation"), c.participation],
-        [P("impot_benefices") + " : 25 % × " + fmt(v.rcai + v.rexc - c.participation), v.is], [P("resultat_net"), v.rn, "total"]
+        [P("impot_benefices") + " (25 % × " + fmt(v.rcai + v.rexc - c.participation) + ")", v.is], [P("resultat_net"), v.rn, "total"]
       ])],
       "bilan": () => [C(
         T("Actif", [
@@ -430,18 +430,23 @@
     return { v: val, f: xfmt(val, f), b };
   };
 
-  function rows(b, out) {
+  // vierge = true : les montants deviennent des cases à compléter, les
+  // indications chiffrées entre parenthèses et les commentaires sont retirés.
+  const sansIndice = (label) => String(label).replace(/\s\([^()]*\d[^()]*\)/g, "");
+  function rows(b, out, vierge) {
+    const val = (x, f, bold) => (x === null || x === undefined ? null : vierge ? { s: "saisie" } : num(x, f, bold));
+    const lib = (label) => (vierge ? sansIndice(label) : label);
     switch (b.t) {
       case "head":
         out.push([{ v: b.titre, s: "titre" }], [b.texte], []);
         break;
       case "section":
         out.push([{ v: b.titre, s: "titre" }]);
-        b.blocks.forEach((x) => rows(x, out));
+        b.blocks.forEach((x) => rows(x, out, vierge));
         out.push([]);
         break;
       case "cols":
-        b.blocks.forEach((x) => rows(x, out));
+        b.blocks.forEach((x) => rows(x, out, vierge));
         break;
       case "list":
         b.items.forEach((i) => out.push(["- " + i]));
@@ -454,16 +459,16 @@
         if (b.titre) out.push([{ v: b.titre, s: "gras" }]);
         b.lignes.forEach(([label, v, t, f]) => {
           const bold = t === "st" || t === "total";
-          out.push([{ v: (t === "dont" ? "    dont " : "") + label, b: bold }, num(v, f, bold)]);
+          out.push([{ v: (t === "dont" ? "    dont " : "") + lib(label), b: bold }, val(v, f, bold)]);
         });
-        if (b.note) out.push([{ v: b.note, s: "note" }]);
+        if (b.note && !vierge) out.push([{ v: b.note, s: "note" }]);
         out.push([]);
         break;
       case "multi":
         out.push([{ v: "En k€", s: "gras" }, ...b.entetes.map((h) => ({ v: h, s: "gras" }))]);
         b.lignes.forEach(([label, arr, t, f]) => {
           const bold = t === "st" || t === "total";
-          out.push([{ v: label, b: bold }, ...arr.map((x) => num(x, f, bold))]);
+          out.push([{ v: lib(label), b: bold }, ...arr.map((x) => val(x, f, bold))]);
         });
         out.push([]);
         break;
@@ -479,19 +484,24 @@
     "Tableau de bord des ratios": "Ratios"
   };
 
-  function exportExcel(sc, docs, numero, total, avecCorrection) {
+  // mode : "vierge" (trames à compléter) ou "prerempli" (trames corrigées).
+  // Le classeur contient l'énoncé puis un onglet par document sélectionné.
+  function exportExcel(sc, docs, numero, total, mode) {
+    const vierge = mode !== "prerempli";
     const enonceRows = [];
     enonceBlocks(sc, docs, numero, total).forEach((b) => rows(b, enonceRows));
     const sheets = [{ nom: "Énoncé", largeurs: [70, 18, 18, 18, 18, 18, 18], lignes: enonceRows }];
-    if (avecCorrection) {
-      correctionBlocks(compute(sc), docs).forEach((sec) => {
-        const r = [[{ v: "Correction : " + sec.titre, s: "titre" }], []];
-        sec.blocks.forEach((b) => rows(b, r));
-        sheets.push({ nom: NOMS_COURTS[sec.titre] || sec.titre, largeurs: [60, 18, 18, 18, 18, 18, 18], lignes: r });
-      });
-    }
-    const slug = sc.nom.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const filename = `exercice-${numero}-${slug}${avecCorrection ? "-avec-correction" : ""}.xlsx`;
+    correctionBlocks(compute(sc), docs).forEach((sec) => {
+      const r = [
+        [{ v: (vierge ? "Trame à compléter : " : "Correction : ") + sec.titre, s: "titre" }],
+        [{ v: vierge ? "Montants en k€. Complétez les cases encadrées à partir des données de l’onglet Énoncé." : "Montants en k€, calculés à partir des données de l’onglet Énoncé.", s: "note" }],
+        []
+      ];
+      sec.blocks.forEach((b) => rows(b, r, vierge));
+      sheets.push({ nom: NOMS_COURTS[sec.titre] || sec.titre, largeurs: [62, 18, 18, 18, 18, 18, 18], lignes: r });
+    });
+    const slug = sc.nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const filename = `exercice-${numero}-${slug}-${vierge ? "trames-vierges" : "trames-preremplies"}.xlsx`;
     window.XLSX.download(filename, sheets);
     return filename;
   }

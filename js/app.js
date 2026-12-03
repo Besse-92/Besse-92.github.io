@@ -544,10 +544,158 @@
   }
 
   /* ======================================================================
+     COMPTABILITÉ
+     ====================================================================== */
+  const COMPTA = window.COMPTA || [];
+  const COMPTES = window.COMPTES || {};
+  const GENERIQUES = {
+    "6xx": "Compte de charge concerné", "7xx": "Compte de produit concerné", "70x": "Compte de ventes concerné",
+    "2xx": "Compte d’immobilisation concerné", "28xx": "Amortissements de l’immobilisation", "61x / 62x": "Compte de services extérieurs concerné",
+    "609x": "Rabais, remises et ristournes obtenus", "63x": "Compte d’impôts et taxes concerné", "72x": "Production immobilisée",
+    "39x": "Dépréciation du stock concerné", "151x": "Provision pour risques concernée",
+    "462 / 512": "Créance sur cession ou banque", "530 / 512": "Caisse ou banque"
+  };
+  const intitule = (c) => COMPTES[c] || GENERIQUES[c] || "";
+  const mt = (v) => (v === null || v === undefined ? "" : eur.format(v));
+
+  // lignes : [[compte, débit, crédit]] ; vierge : montants remplacés par des pointillés
+  function journalHTML(ecritures, vierge) {
+    const body = ecritures.map((e) => {
+      const lignes = e.lignes.map(([c, d, cr]) => {
+        const debit = d !== null && d !== undefined;
+        return `<tr>
+          <td class="jr-cpt">${debit ? esc(c) : ""}</td><td class="jr-cpt">${debit ? "" : esc(c)}</td>
+          <td class="${debit ? "" : "jr-cr"}"><span class="jr-num-m">${esc(c)}</span>${esc(intitule(c))}</td>
+          <td class="jr-n">${debit ? (vierge ? "……" : mt(d)) : ""}</td><td class="jr-n">${debit ? "" : (vierge ? "……" : mt(cr))}</td>
+        </tr>`;
+      }).join("");
+      return `<tbody>
+        <tr class="jr-date"><td colspan="5">${esc(e.date)}</td></tr>
+        ${lignes}
+        <tr class="jr-lib"><td colspan="5">${esc(e.libelle)}</td></tr>
+      </tbody>`;
+    }).join("");
+    return `<div class="jr-wrap"><table class="jr${vierge ? " jr-vierge" : ""}">
+      <thead><tr><th class="jr-cpt">Compte débité</th><th class="jr-cpt">Compte crédité</th><th>Intitulé</th><th class="jr-n">Débit</th><th class="jr-n">Crédit</th></tr></thead>
+      ${body}
+    </table></div>`;
+  }
+
+  function comptesTHTML(comptes) {
+    return `<div class="cpt-t-grid">${comptes.map((t) => {
+      const td = t.debit.reduce((s, x) => s + x[1], 0), tc = t.credit.reduce((s, x) => s + x[1], 0);
+      const solde = td - tc;
+      const col = (arr) => arr.map(([l, m]) => `<div class="cpt-t-row"><span>${esc(l)}</span><span>${mt(m)}</span></div>`).join("");
+      return `<div class="cpt-t">
+        <p class="cpt-t-head">${esc(t.compte)} ${esc(intitule(t.compte))}</p>
+        <div class="cpt-t-body">
+          <div class="cpt-t-col"><p class="cpt-t-side">Débit</p>${col(t.debit)}</div>
+          <div class="cpt-t-col"><p class="cpt-t-side">Crédit</p>${col(t.credit)}</div>
+        </div>
+        <div class="cpt-t-body cpt-t-tot">
+          <div class="cpt-t-row"><span>Total</span><span>${mt(td)}</span></div>
+          <div class="cpt-t-row"><span>Total</span><span>${mt(tc)}</span></div>
+        </div>
+        <p class="cpt-t-solde">Solde ${solde >= 0 ? "débiteur" : "créditeur"} : ${mt(Math.abs(solde))}</p>
+      </div>`;
+    }).join("")}</div>`;
+  }
+
+  function blocHTML(b) {
+    switch (b.t) {
+      case "p": return `<p class="cpt-p">${esc(b.x)}</p>`;
+      case "h": return `<h3 class="cpt-h">${esc(b.x)}</h3>`;
+      case "formule": return `<p class="cpt-formule">${esc(b.x)}</p>`;
+      case "dl": return `<dl class="cpt-dl">${b.items.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>`;
+      case "table": return `<div class="jr-wrap"><table class="cpt-table${b.num ? " is-num" : ""}">
+          <thead><tr>${b.entetes.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+          <tbody>${b.lignes.map((l, i) => `<tr class="${b.num && i === b.lignes.length - 1 ? "is-total" : ""}">${l.map((c) => `<td>${b.num && typeof c === "number" ? mt(c) : esc(c ?? "")}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table></div>`;
+      case "journal": return journalHTML(b.ecritures, false);
+      case "comptesT": return comptesTHTML(b.comptes);
+      case "bilan": {
+        const col = (titre, arr) => `<div class="cpt-bilan-col"><p class="cpt-bilan-head">${titre}</p>${arr.map(([l, m], i) => `<div class="cpt-bilan-row${i === arr.length - 1 ? " is-total" : ""}"><span>${esc(l)}</span><span>${mt(m)}</span></div>`).join("")}</div>`;
+        return `<div class="cpt-bilan">${col("Actif", b.actif)}${col("Passif", b.passif)}</div>`;
+      }
+      default: return "";
+    }
+  }
+
+  function ecritureHTML(e, idx) {
+    return `<section class="cpt-ecriture" id="ecriture-${idx + 1}">
+      <h2>${esc(e.titre)}</h2>
+      <p class="cpt-p">${esc(e.quand)}</p>
+      <h3 class="cpt-h">Schéma comptable</h3>
+      ${journalHTML(e.schema.map((lignes, i) => ({
+        date: e.schema.length > 1 ? `Date de l’écriture ${i === 0 ? "initiale" : "suivante"}` : "Date",
+        libelle: "Libellé de la pièce justificative",
+        lignes: lignes.map(([sens, c]) => (sens === "D" ? [c, 0, null] : [c, null, 0]))
+      })), true)}
+      <h3 class="cpt-h">Exemple</h3>
+      <p class="cpt-p">${esc(e.exemple.enonce)}</p>
+      ${journalHTML(e.exemple.ecritures, false)}
+      <p class="cpt-p cpt-comment">${esc(e.exemple.commentaire)}</p>
+    </section>`;
+  }
+
+  function renderComptabilite(moduleId) {
+    currentDoc = null;
+    const idx = Math.max(0, COMPTA.findIndex((m) => m.id === moduleId));
+    const m = COMPTA[idx];
+    const suivant = COMPTA[idx + 1];
+    const postes = (m.postes || []).filter((p) => POSTES[p] && posteHref(p));
+    let corps;
+    if (m.sections) {
+      corps = m.sections.map((s) => `<section class="cpt-section"><h2>${esc(s.titre)}</h2>${s.blocs.map(blocHTML).join("")}</section>`).join("");
+    } else {
+      corps = `
+        <section class="cpt-section">
+          <h2>Notions à connaître</h2>
+          <dl class="cpt-dl">${m.notions.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>
+        </section>
+        <section class="cpt-section">
+          <h2>Les écritures de ce module</h2>
+          <ul class="cpt-sommaire">${m.ecritures.map((e, i) => `<li><a href="#ecriture-${i + 1}" data-scroll="ecriture-${i + 1}">${esc(e.titre)}</a></li>`).join("")}</ul>
+        </section>
+        ${m.ecritures.map(ecritureHTML).join("")}`;
+    }
+    app.innerHTML = `
+      <div class="container">
+        <header class="page-head">
+          <h1>Comptabilité</h1>
+          <p>Les bases de la comptabilité générale, puis les écritures les plus courantes, module par module. Chaque écriture est présentée avec son schéma comptable vierge, puis avec un exemple chiffré où elle est passée.</p>
+        </header>
+        <nav class="doc-nav cpt-nav" aria-label="Modules de comptabilité">
+          ${COMPTA.map((x) => `<a href="#/comptabilite/${x.id}" class="${x.id === m.id ? "is-active" : ""}">${esc(x.titre)}</a>`).join("")}
+        </nav>
+        <article class="cpt-module">
+          <header class="cpt-module-head">
+            <h2>${esc(m.titre)}</h2>
+            <p>${esc(m.intro)}</p>
+            ${postes.length ? `<p class="cpt-postes">Postes liés dans les documents : ${postes.map((p) => `<a class="link" href="${posteHref(p)}">${esc(POSTES[p].nom)}</a>`).join(", ")}.</p>` : ""}
+          </header>
+          ${corps}
+          ${suivant ? `<p class="cpt-suivant">Module suivant : <a class="link" href="#/comptabilite/${suivant.id}">${esc(suivant.titre)}</a></p>` : ""}
+        </article>
+        <div class="footer-space"></div>
+      </div>`;
+    app.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const cible = document.getElementById(a.dataset.scroll);
+      if (cible) cible.scrollIntoView({ block: "start" });
+    }));
+    const actif = app.querySelector(".cpt-nav .is-active");
+    if (actif) actif.scrollIntoView({ block: "nearest", inline: "nearest" });
+    window.scrollTo(0, 0);
+    return m;
+  }
+
+  /* ======================================================================
      EXERCICES
      ====================================================================== */
   const EX = window.EXERCICES;
   let exIndex = 0;
+  let exMode = "vierge";
   const exDocs = new Set(DOCS.map((d) => d.id));
 
   function renderExercices() {
@@ -569,9 +717,16 @@
             <button type="button" class="btn" id="x-none">Tout désélectionner</button>
             <button type="button" class="btn btn-primary" id="x-reset">Réinitialiser l’exercice</button>
           </div>
-          <div class="x-actions">
-            <button type="button" class="btn" id="x-export">Exporter l’énoncé vers Excel</button>
-            <button type="button" class="btn" id="x-export-corr">Exporter l’énoncé et la correction vers Excel</button>
+          <div class="x-export">
+            <p class="x-export-title">Export Excel</p>
+            <p class="x-export-help">Le classeur contient l’énoncé puis un onglet par document sélectionné, avec la trame du document. Choisissez la forme des trames.</p>
+            <div class="x-radios" role="radiogroup" aria-label="Forme des trames">
+              <label><input type="radio" name="x-mode" value="vierge" ${exMode === "vierge" ? "checked" : ""}> Trames vierges : les montants sont des cases à compléter</label>
+              <label><input type="radio" name="x-mode" value="prerempli" ${exMode === "prerempli" ? "checked" : ""}> Trames préremplies : les montants de la correction sont déjà saisis</label>
+            </div>
+            <div class="x-actions">
+              <button type="button" class="btn" id="x-export">Exporter vers Excel</button>
+            </div>
           </div>
           <p class="x-export-note" id="x-export-note" aria-live="polite"></p>
         </fieldset>
@@ -605,14 +760,14 @@
     };
     document.getElementById("x-all").addEventListener("click", () => setAll(true));
     document.getElementById("x-none").addEventListener("click", () => setAll(false));
-    const exporter = (avecCorrection) => {
+    app.querySelectorAll('input[name="x-mode"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) exMode = r.value; }));
+    document.getElementById("x-export").addEventListener("click", () => {
       const note = document.getElementById("x-export-note");
       if (!exDocs.size) { note.textContent = "Sélectionnez au moins un document avant d’exporter."; return; }
-      const nom = window.ExerciceEngine.exportExcel(EX[exIndex], [...exDocs], exIndex + 1, EX.length, avecCorrection);
-      note.textContent = `Fichier téléchargé : ${nom}` + (avecCorrection ? " (une feuille pour l’énoncé, puis une feuille de correction par document)." : ".");
-    };
-    document.getElementById("x-export").addEventListener("click", () => exporter(false));
-    document.getElementById("x-export-corr").addEventListener("click", () => exporter(true));
+      const nom = window.ExerciceEngine.exportExcel(EX[exIndex], [...exDocs], exIndex + 1, EX.length, exMode);
+      const n = exDocs.size;
+      note.textContent = `Fichier téléchargé : ${nom}. Il contient l’onglet Énoncé et ${n} onglet${n > 1 ? "s" : ""} de trame${n > 1 ? "s" : ""} ${exMode === "vierge" ? "à compléter" : "préremplie" + (n > 1 ? "s" : "")}.`;
+    });
     document.getElementById("x-reset").addEventListener("click", () => {
       document.getElementById("x-export-note").textContent = "";
       exIndex = (exIndex + 1) % EX.length;
@@ -640,6 +795,10 @@
       section = "formules";
       renderFormules();
       document.title = "Formules | Finance d’entreprise";
+    } else if (parts[0] === "comptabilite") {
+      section = "comptabilite";
+      const m = renderComptabilite(parts[1]);
+      document.title = m.titre + " | Comptabilité";
     } else if (parts[0] === "exercices") {
       section = "exercices";
       renderExercices();

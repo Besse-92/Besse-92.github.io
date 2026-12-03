@@ -10,8 +10,10 @@
            [ "Libellé", { v: 1234, f: "int" } ],
        ]}
      ]);
-   Styles de cellule (s) : "titre", "gras", "note" ; formats numériques (f) :
-   int, dec1, dec2, pct (valeur en %), j, ans, x4. Ajouter b: true pour du gras.
+   Styles de cellule (s) : "titre", "gras", "note", "saisie" ; formats numériques
+   (f) : int, dec1, dec2, pct (valeur en %), j, ans, x4. Ajouter b: true pour du
+   gras. Une cellule { s: "saisie" } sans valeur est écrite vide mais encadrée
+   et colorée : c'est une case à compléter par l'étudiant.
    ========================================================================== */
 (function () {
   "use strict";
@@ -74,7 +76,9 @@
   };
   // Index des styles (cellXfs) : 0 texte, 1 gras, 2 titre, 3 note,
   // puis pour chaque format : normal (4 + 2k) et gras (5 + 2k)
+  const SAISIE = 4 + 2 * FORMATS.length;
   function styleIndex(cell) {
+    if (cell.s === "saisie") return SAISIE;
     if (cell.f) {
       const k = Math.max(0, FORMATS.indexOf(cell.f));
       return 4 + 2 * k + (cell.b ? 1 : 0);
@@ -93,6 +97,8 @@
       xfs.push(`<xf numFmtId="${164 + k}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`);
       xfs.push(`<xf numFmtId="${164 + k}" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>`);
     });
+    // Case à compléter : fond bleu très clair et bordure fine
+    xfs.push('<xf numFmtId="164" fontId="0" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"/>');
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="${FORMATS.length}">${numFmts}</numFmts>
@@ -102,8 +108,8 @@
 <font><b/><sz val="14"/><color rgb="FF0A1628"/><name val="Calibri"/></font>
 <font><sz val="10"/><color rgb="FF5A6B85"/><name val="Calibri"/></font>
 </fonts>
-<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
-<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6EEFA"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF9DB3D3"/></left><right style="thin"><color rgb="FF9DB3D3"/></right><top style="thin"><color rgb="FF9DB3D3"/></top><bottom style="thin"><color rgb="FF9DB3D3"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
@@ -118,9 +124,11 @@
       const cells = ligne.map((raw, c) => {
         if (raw === null || raw === undefined || raw === "") return "";
         const cell = typeof raw === "object" ? raw : { v: raw };
-        if (cell.v === null || cell.v === undefined || cell.v === "" || Number.isNaN(cell.v)) return "";
         const ref = colName(c) + (r + 1);
         const s = styleIndex(cell);
+        if (cell.v === null || cell.v === undefined || cell.v === "" || Number.isNaN(cell.v)) {
+          return cell.s === "saisie" ? `<c r="${ref}" s="${s}"/>` : "";
+        }
         if (typeof cell.v === "number") {
           const v = cell.f === "pct" ? cell.v / 100 : cell.v;
           return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
