@@ -5,7 +5,10 @@
      #/comptabilite/<module>/<n>     bases et écritures comptables
      #/documents                     sommaire des documents
      #/doc/<docId>/<posteId>         un document, avec la fiche d'un poste ouverte
-     #/exercices                     exercices corrigés et export Excel
+     #/exercices/<theme>/<serie>     exercices : énoncés sur les documents (finance),
+                                     séries de QCM et cas pratiques par thème
+     #/droit/<module>, #/management/<module>   cours
+     #/jeu/<écran>/<onglet>          jeu de gestion (js/jeu.js)
      #/formules                      formulaire alphabétique
      #/pcg/<compte>                  plan comptable général
    Les montants ne sont visibles qu'après un clic sur le bouton EXEMPLE
@@ -91,7 +94,7 @@
   correctionBtn.addEventListener("click", () => {
     showCorrection = !showCorrection;
     applyCorrection();
-    const corr = document.getElementById("x-correction");
+    const corr = document.getElementById("x-correction") || document.getElementById("x-cas");
     if (showCorrection && corr) corr.scrollIntoView({ block: "start" });
   });
 
@@ -155,6 +158,8 @@
     const nbEcritures = (window.COMPTA || []).reduce((s, m) => s + (m.ecritures || []).length, 0);
     const nbPostes = Object.keys(POSTES).filter((id) => OCC[id]).length;
     const nbDroit = coursModules("droit").length, nbManagement = coursModules("management").length;
+    const seriesEx = Object.values(window.EXERCICES_THEMES || {}).flatMap((t) => t.series);
+    const nbQcm = seriesEx.reduce((n, x) => n + x.qcm.length, 0), nbCas = seriesEx.reduce((n, x) => n + (x.cas || []).length, 0);
     const groupes = [];
     DOCS.forEach((d) => {
       let g = groupes.find((x) => x.nom === d.groupe);
@@ -167,7 +172,7 @@
       ["#/droit", "Droit", `Le droit des sociétés, de la création à la disparition d’une société, avec chaque forme juridique en détail, puis le droit du travail, de l’embauche à la rupture du contrat. ${nbDroit} modules, avec les montants et les seuils en vigueur.`],
       ["#/management", "Management", `Les grandes théories, de Taylor et Fayol aux organisations actuelles, puis les outils du manager : objectifs, délégation, recrutement, tableaux de bord, conduite du changement. ${nbManagement} modules.`],
       ["#/jeu", "Jeu de gestion", "Créez votre entreprise et dirigez-la pendant un an : prix, recrutements, investissements, emprunts, avec un événement imprévu chaque semaine. Les écritures sont passées et expliquées, le bilan et les ratios suivent vos décisions."],
-      ["#/exercices", "Exercices", `${EX.length} entreprises, ${EX.length} énoncés corrigés. Choisissez les documents à travailler et exportez vos trames vers Excel, vierges ou préremplies.`],
+      ["#/exercices", "Exercices", `${EX.length} énoncés corrigés sur les documents financiers, avec export vers Excel, et ${nbQcm} questions à choix multiples et ${nbCas} cas pratiques en comptabilité, en droit et en management.`],
       ["#/formules", "Formules", `Les ${FORMULES_ALL.length} formules utiles en finance d’entreprise, classées de A à Z, avec un lien vers le poste correspondant.`],
       ["#/pcg", "Plan comptable général", `Les ${PCGD.comptes.length} comptes du plan officiel en arborescence, avec pour chacun sa lecture, son fonctionnement et les écritures qui l’utilisent.`]
     ];
@@ -1236,14 +1241,117 @@
   let exMode = "vierge";
   const exDocs = new Set(DOCS.map((d) => d.id));
 
-  function renderExercices() {
-    currentDoc = null;
-    app.innerHTML = `
-      <div class="container">
+  /* Exercices par thème : séries de QCM corrigés et cas pratiques */
+  const THEMES = window.EXERCICES_THEMES || {};
+  function navExercices(theme, serieId) {
+    const t = THEMES[theme];
+    return `
         <header class="page-head">
           <h1>Exercices</h1>
-          <p>Choisissez les documents sur lesquels vous souhaitez travailler : l’énoncé et les questions s’adaptent à votre sélection. Le bouton CORRECTION, en bas à droite, affiche la solution complète. Le bouton « Réinitialiser l’exercice » propose une autre entreprise, parmi ${EX.length} énoncés différents.</p>
+          <p>${esc(t ? t.intro : "")}</p>
         </header>
+        <nav class="doc-nav cours-parties" aria-label="Thèmes des exercices">
+          ${Object.entries(THEMES).map(([k, x]) => `<a href="#/exercices/${k}" class="${k === theme ? "is-active" : ""}">${esc(x.titre)}</a>`).join("")}
+        </nav>
+        <nav class="doc-nav cpt-nav cours-nav" aria-label="Séries : ${esc(t ? t.titre : "")}">
+          ${theme === "finance" ? `<a href="#/exercices/finance" class="${!serieId ? "is-active" : ""}">Énoncés sur les documents</a>` : ""}
+          ${t ? t.series.map((x) => `<a href="#/exercices/${theme}/${x.id}" class="${x.id === serieId ? "is-active" : ""}">${esc(x.titre)}</a>`).join("") : ""}
+        </nav>`;
+  }
+  function centrerNavActives() {
+    app.querySelectorAll(".doc-nav .is-active").forEach((a) => {
+      const nav = a.parentElement;
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+    });
+  }
+  function melangerChoix(n) {
+    const ordre = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+    return ordre;
+  }
+
+  function renderSerie(theme, serie) {
+    const cle = `${theme}/${serie.id}`;
+    const P = window.Progression;
+    const ordres = serie.qcm.map((q) => melangerChoix(q.c.length));
+    app.innerHTML = `
+      <div class="container">
+        ${navExercices(theme, serie.id)}
+        <article class="cpt-module">
+          <header class="cpt-module-head">
+            <h2>${esc(serie.titre)}</h2>
+            <p>${esc(serie.intro)}</p>
+            ${serie.liens && serie.liens.length ? `<p class="cpt-postes">À revoir dans les cours : ${serie.liens.map(([l, h]) => `<a class="link" href="${esc(h)}">${esc(l)}</a>`).join(", ")}.</p>` : ""}
+          </header>
+          <section class="cpt-section">
+            <h2>Questions à choix multiples</h2>
+            <p class="cpt-p">Une seule réponse est juste. La correction s’affiche dès que vous répondez, et l’ordre des réponses change à chaque visite.</p>
+            <p class="ex-score" id="ex-score" aria-live="polite"></p>
+            ${serie.qcm.map((q, i) => `
+              <fieldset class="ex-q" data-q="${i}">
+                <legend><span class="ex-num">Question ${i + 1}</span>${esc(q.q)}</legend>
+                <div class="ex-choix">${ordres[i].map((k) => `<label><input type="radio" name="q-${i}" value="${k}"><span>${esc(q.c[k])}</span></label>`).join("")}</div>
+                <p class="ex-retour" hidden></p>
+              </fieldset>`).join("")}
+            <div class="x-actions"><button type="button" class="btn" id="ex-recommencer">Recommencer la série</button></div>
+          </section>
+          ${serie.cas && serie.cas.length ? `
+          <section class="cpt-section ex-cas" id="x-cas">
+            <h2>${serie.cas.length > 1 ? "Cas pratiques" : "Cas pratique"}</h2>
+            <p class="cpt-p">Rédigez vos réponses, puis affichez les corrigés avec le bouton CORRECTION, en bas à droite.</p>
+            ${serie.cas.map((c, i) => `
+              <div class="ex-cas-bloc">
+                <h3>${serie.cas.length > 1 ? `Cas ${i + 1} : ` : ""}${esc(c.titre)}</h3>
+                ${c.enonce.map((x) => `<p class="cpt-p">${esc(x)}</p>`).join("")}
+                <ol class="ex-cas-questions">${c.questions.map(([q, r]) => `<li><p>${esc(q)}</p><p class="ex-corrige"><strong>Corrigé.</strong> ${esc(r)}</p></li>`).join("")}</ol>
+              </div>`).join("")}
+          </section>` : ""}
+        </article>
+        <div class="footer-space"></div>
+      </div>`;
+    const reponses = new Map();
+    const majScore = () => {
+      const n = serie.qcm.length, faites = reponses.size, bonnes = [...reponses.values()].filter(Boolean).length;
+      const meilleur = P && P.score ? P.score(cle) : null;
+      document.getElementById("ex-score").textContent =
+        (faites ? `${bonnes} bonne${bonnes > 1 ? "s" : ""} réponse${bonnes > 1 ? "s" : ""} sur ${faites} question${faites > 1 ? "s" : ""} traitée${faites > 1 ? "s" : ""}, ${n} au total.` : `${n} questions dans cette série.`)
+        + (meilleur ? ` Votre meilleur score : ${meilleur.bonnes} sur ${meilleur.total}.` : "");
+    };
+    app.querySelectorAll(".ex-q").forEach((fs) => {
+      const i = Number(fs.dataset.q), q = serie.qcm[i];
+      fs.addEventListener("change", (ev) => {
+        if (reponses.has(i)) return;
+        const choisi = Number(ev.target.value), juste = choisi === q.r;
+        reponses.set(i, juste);
+        fs.classList.add(juste ? "is-juste" : "is-faux");
+        fs.querySelectorAll("input").forEach((inp) => {
+          inp.disabled = true;
+          const lab = inp.closest("label");
+          if (Number(inp.value) === q.r) lab.classList.add("is-bonne");
+          else if (Number(inp.value) === choisi) lab.classList.add("is-choisie");
+        });
+        const retour = fs.querySelector(".ex-retour");
+        retour.hidden = false;
+        retour.innerHTML = `<strong>${juste ? "Bonne réponse." : `Réponse attendue : ${esc(q.c[q.r])}.`}</strong> ${esc(q.e)}`;
+        if (reponses.size === serie.qcm.length && P && P.noterScore) P.noterScore(cle, [...reponses.values()].filter(Boolean).length, serie.qcm.length);
+        majScore();
+      });
+    });
+    document.getElementById("ex-recommencer").addEventListener("click", () => renderSerie(theme, serie));
+    majScore();
+    centrerNavActives();
+    window.scrollTo(0, 0);
+  }
+
+  function renderExercices(theme, serieId) {
+    currentDoc = null;
+    if (!THEMES[theme]) theme = "finance";
+    const serie = THEMES[theme].series.find((x) => x.id === serieId) || (theme !== "finance" ? THEMES[theme].series[0] : null);
+    if (serie) { renderSerie(theme, serie); return serie.titre; }
+    app.innerHTML = `
+      <div class="container">
+        ${navExercices("finance", null)}
+        <p class="cpt-p ex-intro">Choisissez les documents sur lesquels vous souhaitez travailler : l’énoncé et les questions s’adaptent à votre sélection. Le bouton CORRECTION, en bas à droite, affiche la solution complète. Le bouton « Réinitialiser l’exercice » propose une autre entreprise, parmi ${EX.length} énoncés différents.</p>
 
         <fieldset class="x-choice">
           <legend>Documents à travailler</legend>
@@ -1316,7 +1424,9 @@
     });
 
     draw();
+    centrerNavActives();
     window.scrollTo(0, 0);
+    return "Énoncés sur les documents";
   }
 
   /* ======================================================================
@@ -1347,8 +1457,7 @@
       document.title = (x ? (x.classe ? "Classe " : "") + x.n + " " + x.nom + " | " : "") + "Plan comptable général";
     } else if (parts[0] === "exercices") {
       section = "exercices";
-      renderExercices();
-      document.title = "Exercices | " + TITRE_SITE;
+      document.title = renderExercices(parts[1], parts[2]) + " | Exercices";
     } else if (parts[0] === "jeu" && window.Jeu) {
       section = "jeu";
       currentDoc = null;

@@ -55,7 +55,11 @@ protège le dépôt même si le mot de passe est découvert.
   trésorerie, tableau de financement, tableau des immobilisations, projet d’investissement (VAN/TRI),
   tableau d’emprunt (avec simulateur : modalité, montant, taux, durée, périodicité), ratios.
 - 149 postes : définition, calcul, application chiffrée, objectif, comptes du PCG, relations.
-- Onglet Exercices : 10 énoncés (10 entreprises), questions adaptées aux documents choisis,
+- Onglet Exercices, en trois thèmes. Droit et Management : séries de questions à choix multiples
+  corrigées dès la réponse, avec explication, meilleur score enregistré, et cas pratiques dont les
+  corrigés s’affichent avec le bouton CORRECTION. Finance et comptabilité : les mêmes séries sur
+  les écritures et l’analyse financière, plus les énoncés sur les documents décrits ci-dessous.
+- Énoncés sur les documents : 10 énoncés (10 entreprises), questions adaptées aux documents choisis,
   correction complète calculée automatiquement, affichée avec le bouton CORRECTION.
   Export Excel (.xlsx) : un onglet Énoncé puis un onglet par document sélectionné, avec des trames
   vierges (cases à compléter) ou préremplies (montants de la correction), au choix.
@@ -115,6 +119,7 @@ protège le dépôt même si le mot de passe est découvert.
     js/data/pcg.js           plan de comptes officiel (ANC, 1er janvier 2026)
     js/data/droit-*.js       cours de droit des sociétés et de droit du travail
     js/data/management.js    cours de management
+    js/data/exercices-themes.js  séries de QCM et cas pratiques par thème
     js/data/jeu-secteurs.js  jeu : secteurs, zones, formes juridiques, hypothèses, déblocages
     js/data/jeu-evenements.js  jeu : événements hebdomadaires et leurs écritures
     js/jeu-moteur.js         jeu : simulation et comptabilité, sans accès à la page

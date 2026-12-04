@@ -99,6 +99,34 @@ for (const [onglet, c] of Object.entries(ctx.window.COURS || {})) {
   }));
 }
 
+// Exercices par thème : réponses valides, liens vers des pages existantes, guillemets
+vm.runInContext(lire("js/data/exercices-themes.js"), ctx, { filename: "js/data/exercices-themes.js" });
+let questionsEx = 0;
+const pageExiste = (h) => {
+  const [, a, b] = h.split("/");
+  if (a === "doc") return DOCUMENTS.some((d) => d.id === b);
+  if (a === "comptabilite") return COMPTA.some((m) => m.id === b);
+  const c = ctx.window.COURS[a];
+  return !!(c && c.parties.some((p) => p.modules.some((m) => m.id === b)));
+};
+for (const [theme, t] of Object.entries(ctx.window.EXERCICES_THEMES || {})) {
+  const ids = new Set();
+  for (const serie of t.series) {
+    const ou = `exercices ${theme}/${serie.id}`;
+    if (ids.has(serie.id)) erreur(`${ou} : série en double`);
+    ids.add(serie.id);
+    (serie.liens || []).forEach(([, h]) => { if (!pageExiste(h)) erreur(`${ou} : lien vers une page inexistante ${h}`); });
+    serie.qcm.forEach((q, i) => {
+      questionsEx++;
+      if (!q.q || !q.e || !Array.isArray(q.c) || q.c.length < 2) erreur(`${ou} question ${i + 1} : question, choix ou explication manquants`);
+      if (!(Number.isInteger(q.r) && q.r >= 0 && q.r < q.c.length)) erreur(`${ou} question ${i + 1} : indice de bonne réponse invalide`);
+      if (new Set(q.c).size !== q.c.length) erreur(`${ou} question ${i + 1} : choix en double`);
+    });
+    (serie.cas || []).forEach((c) => c.questions.forEach((x) => { if (x.length !== 2 || !x[0] || !x[1]) erreur(`${ou} / ${c.titre} : question sans corrigé`); }));
+    if (/« | »/.test(JSON.stringify(serie))) erreur(`${ou} : espace ordinaire dans des guillemets (mettre une espace insécable)`);
+  }
+}
+
 // Jeu de gestion : une année simulée par secteur, en pilotage automatique.
 // Chaque écriture doit être équilibrée et n'utiliser que des comptes du PCG,
 // et le bilan de clôture doit être équilibré.
@@ -160,7 +188,7 @@ for (const f of fichiersJS) {
 if (/@import|url\(\s*["']?(https?:)?\/\//.test(lire("css/style.css"))) erreur("css/style.css : ressource chargée depuis un autre site");
 
 // ---------- Bilan ----------
-console.log(`${fichiersJS.length} fichiers JavaScript, ${Object.keys(POSTES).length} postes, ${DOCUMENTS.length} documents, ${FORMULES.length} formules, ${COMPTA.length} modules de comptabilité, ${modulesCours} modules de cours, ${ecritures} écritures chiffrées, ${comptesPCG.size} comptes du PCG, ${partiesJeu} parties du jeu simulées`);
+console.log(`${fichiersJS.length} fichiers JavaScript, ${Object.keys(POSTES).length} postes, ${DOCUMENTS.length} documents, ${FORMULES.length} formules, ${COMPTA.length} modules de comptabilité, ${modulesCours} modules de cours, ${ecritures} écritures chiffrées, ${comptesPCG.size} comptes du PCG, ${partiesJeu} parties du jeu simulées, ${questionsEx} questions d’exercices`);
 if (erreurs.length) {
   erreurs.forEach((m) => console.error("ERREUR " + m));
   console.error(`${erreurs.length} erreur(s)`);

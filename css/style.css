@@ -778,3 +778,30 @@ a.btn { display: inline-block; text-decoration: none; }
   .jeu-invest li { flex-direction: column; align-items: flex-start; }
   .jeu-graphique svg { height: 160px; }
 }
+
+/* ---------- Exercices par thème ---------- */
+.ex-intro { margin-top: 28px; }
+.ex-score { margin-top: 16px; font-size: 16px; color: var(--text-2); }
+.ex-q { margin: 28px 0 0; padding: 0 0 20px; border: 0; border-bottom: 1px solid var(--line); max-width: 78ch; }
+.ex-q legend { padding: 0; font-weight: 500; line-height: 1.5; }
+.ex-num { display: block; font-size: 14.5px; font-weight: 400; color: var(--muted); margin-bottom: 4px; }
+.ex-choix { display: grid; gap: 2px; margin-top: 10px; }
+.ex-choix label { display: flex; gap: 12px; align-items: flex-start; padding: 8px 10px; border: 1px solid transparent; border-radius: 6px; color: var(--text-2); cursor: pointer; }
+.ex-choix label:hover { background: var(--bg-hover); color: var(--text); }
+.ex-choix input { width: 17px; height: 17px; margin: 4px 0 0; flex: none; accent-color: var(--text); }
+.ex-q.is-juste label, .ex-q.is-faux label { cursor: default; }
+.ex-q.is-juste label:hover, .ex-q.is-faux label:hover { background: transparent; color: var(--text-2); }
+.ex-choix label.is-bonne, .ex-choix label.is-bonne:hover { border-color: var(--c-produit); color: var(--text); }
+.ex-choix label.is-choisie, .ex-choix label.is-choisie:hover { border-color: var(--neg); color: var(--text); }
+.ex-retour { margin: 12px 0 0; padding: 0 10px; color: var(--text-2); font-size: 16px; }
+.ex-q.is-juste .ex-retour strong { color: var(--c-produit); }
+.ex-q.is-faux .ex-retour strong { color: var(--neg); }
+.ex-cas-bloc { margin-top: 32px; }
+.ex-cas-bloc h3 { font-size: 19px; }
+.ex-cas-questions { margin: 16px 0 0; padding-left: 24px; max-width: 78ch; }
+.ex-cas-questions li { margin-top: 14px; padding-left: 4px; }
+.ex-cas-questions li > p { margin: 0; }
+.ex-cas-questions li > .ex-corrige { margin-top: 8px; }
+.ex-corrige { display: none; padding: 12px 16px; background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px; color: var(--text-2); font-size: 16px; }
+.ex-corrige strong { color: var(--text); font-weight: 600; }
+.show-correction .ex-corrige { display: block; }
