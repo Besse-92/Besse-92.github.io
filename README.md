@@ -61,9 +61,10 @@ Mise en service :
    `https://besse-92.github.io/**` aux Redirect URLs.
 4. Authentication > Sign In / Providers > Email : laisser la confirmation de l’adresse activée et
    fixer la longueur minimale du mot de passe à 10 caractères.
-5. Google : dans la console Google Cloud, créer un identifiant OAuth de type « Application Web »
+5. Google (facultatif) : dans la console Google Cloud, créer un identifiant OAuth de type « Application Web »
    avec pour URI de redirection autorisée `https://<identifiant>.supabase.co/auth/v1/callback`,
-   puis coller l’ID client et le code secret dans Authentication > Sign In / Providers > Google.
+   puis coller l’ID client et le code secret dans Authentication > Sign In / Providers > Google,
+   et passer `google: true` dans `js/config.js`. Sans cela, seul l’e-mail est proposé.
 6. Reporter l’adresse du projet et la clé publique (« publishable key ») dans `js/config.js`, et
    l’adresse dans la directive `connect-src` de `index.html`. Ne jamais utiliser la clé secrète
    (« secret » ou « service_role ») dans le site. `node outils/verifier.js` contrôle la cohérence.

@@ -237,7 +237,7 @@
           ${ONGLETS.map(([k, l]) => `<a href="#/compte" data-onglet="${k}" class="${k === onglet ? "is-active" : ""}">${l}</a>`).join("")}
         </nav>
         ${form}
-        ${onglet !== "oubli" ? `<div class="cpte-ou"><span>ou</span></div>
+        ${onglet !== "oubli" && CFG.google ? `<div class="cpte-ou"><span>ou</span></div>
         <button type="button" class="btn cpte-google" id="cpte-google">Continuer avec Google</button>` : ""}
       </section>`;
   }
