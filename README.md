@@ -49,7 +49,7 @@ Côté compte GitHub, activer la double authentification (**Settings > Password 
 protège le dépôt même si le mot de passe est découvert.
 
 ## Contenu
-- Accueil : présentation, recherche dans tout le site (postes, comptes du PCG, écritures),
+- Accueil : présentation, recherche dans tout le site (postes, comptes du PCG, écritures, cours de droit et de management),
   parcours conseillé onglet par onglet, accès direct aux documents.
 - 11 documents : bilan, compte de résultat, SIG, CAF, bilan fonctionnel, tableau des flux de
   trésorerie, tableau de financement, tableau des immobilisations, projet d’investissement (VAN/TRI),
