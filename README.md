@@ -70,6 +70,15 @@ protège le dépôt même si le mot de passe est découvert.
   minimal seul, fiche par compte (lecture du numéro, fonctionnement, subdivisions, écritures du
   module Comptabilité qui l’utilisent, poste des documents qu’il alimente). Les numéros de compte
   des écritures du module Comptabilité renvoient vers leur fiche.
+- Onglet Droit : droit des sociétés (notions générales, création, fonctionnement, SARL et EURL,
+  SAS et SASU, SA, sociétés de personnes et sociétés civiles, entrepreneur individuel, choix de la
+  forme, difficultés et dissolution) puis droit du travail (sources et acteurs, embauche, temps de
+  travail et congés, rémunération, santé et vie collective, fin du contrat). Montants et seuils
+  vérifiés au 4 décembre 2026, avec les liens vers les sources officielles.
+- Onglet Management : les grandes théories (école classique, relations humaines et motivation,
+  théories des organisations, leadership, analyse stratégique, qualité et changement) puis la
+  pratique (animer une équipe, recruter et intégrer, piloter l’activité, RSE et nouvelles
+  organisations).
 - Onglet Formules : ~120 formules triées par ordre alphabétique, index A–Z et recherche.
 - Code couleur commun à tout le site, selon la nature du compte : actif en bleu (amortissements et
   dépréciations en bleu atténué), capitaux propres en lavande clair, provisions et dettes en lavande,
@@ -91,6 +100,8 @@ protège le dépôt même si le mot de passe est découvert.
     js/data/exercices.js     données des 10 énoncés
     js/data/comptabilite.js  cours de comptabilité et écritures
     js/data/pcg.js           plan de comptes officiel (ANC, 1er janvier 2026)
+    js/data/droit-*.js       cours de droit des sociétés et de droit du travail
+    js/data/management.js    cours de management
     js/exercices.js          calcul des documents, énoncés, corrections et export
     js/couleurs.js           code couleur : nature de chaque compte, légende
     js/emprunt.js            calcul des tableaux d’emprunt

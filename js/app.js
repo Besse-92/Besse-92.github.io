@@ -154,6 +154,7 @@
     currentDoc = null;
     const nbEcritures = (window.COMPTA || []).reduce((s, m) => s + (m.ecritures || []).length, 0);
     const nbPostes = Object.keys(POSTES).filter((id) => OCC[id]).length;
+    const nbDroit = coursModules("droit").length, nbManagement = coursModules("management").length;
     const groupes = [];
     DOCS.forEach((d) => {
       let g = groupes.find((x) => x.nom === d.groupe);
@@ -163,6 +164,8 @@
     const parcours = [
       ["#/comptabilite", "Comptabilité", `Les bases expliquées depuis zéro : actif, passif, débit, crédit et partie double. Viennent ensuite ${nbEcritures} écritures courantes, chacune avec son schéma comptable et un exemple chiffré.`],
       ["#/documents", "Documents financiers", `Bilan, compte de résultat, soldes intermédiaires de gestion, flux de trésorerie : ${DOCS.length} documents décomposés en ${nbPostes} postes, chacun avec sa définition, son calcul et son objectif.`],
+      ["#/droit", "Droit", `Le droit des sociétés, de la création à la disparition d’une société, avec chaque forme juridique en détail, puis le droit du travail, de l’embauche à la rupture du contrat. ${nbDroit} modules, avec les montants et les seuils en vigueur.`],
+      ["#/management", "Management", `Les grandes théories, de Taylor et Fayol aux organisations actuelles, puis les outils du manager : objectifs, délégation, recrutement, tableaux de bord, conduite du changement. ${nbManagement} modules.`],
       ["#/exercices", "Exercices", `${EX.length} entreprises, ${EX.length} énoncés corrigés. Choisissez les documents à travailler et exportez vos trames vers Excel, vierges ou préremplies.`],
       ["#/formules", "Formules", `Les ${FORMULES_ALL.length} formules utiles en finance d’entreprise, classées de A à Z, avec un lien vers le poste correspondant.`],
       ["#/pcg", "Plan comptable général", `Les ${PCGD.comptes.length} comptes du plan officiel en arborescence, avec pour chacun sa lecture, son fonctionnement et les écritures qui l’utilisent.`]
@@ -172,9 +175,9 @@
         <section class="hero container">
           <div class="hero-texte">
             <h1>${esc(TITRE_SITE)}</h1>
-            <p class="hero-lead">Un cours complet et gratuit pour comprendre la comptabilité générale et l’analyse financière : du premier débit au tableau de financement, avec des exemples chiffrés qui concordent d’un document à l’autre.</p>
+            <p class="hero-lead">Un cours complet et gratuit pour comprendre la comptabilité générale et l’analyse financière, du premier débit au tableau de financement, avec des exemples chiffrés qui concordent d’un document à l’autre. Le droit des sociétés, le droit du travail et le management complètent le parcours.</p>
             <div class="search hero-search" role="search">
-              <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher : BFR, compte 512, TVA, amortissement…" aria-label="Rechercher dans le site">
+              <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher : BFR, compte 512, SAS, licenciement…" aria-label="Rechercher dans le site">
               <ul class="search-results" id="home-results" role="listbox"></ul>
             </div>
             <div class="hero-actions">
@@ -197,6 +200,8 @@
             <div><dt>${nbEcritures}</dt><dd>écritures types</dd></div>
             <div><dt>${DOCS.length}</dt><dd>documents financiers</dd></div>
             <div><dt>${nbPostes}</dt><dd>postes expliqués</dd></div>
+            <div><dt>${nbDroit}</dt><dd>modules de droit</dd></div>
+            <div><dt>${nbManagement}</dt><dd>modules de management</dd></div>
             <div><dt>${EX.length}</dt><dd>exercices corrigés</dd></div>
             <div><dt>${FORMULES_ALL.length}</dt><dd>formules</dd></div>
             <div><dt>${PCGD.comptes.length}</dt><dd>comptes du PCG</dd></div>
@@ -206,7 +211,7 @@
         <section class="container accueil-section">
           <div class="accueil-head">
             <h2>Par où commencer</h2>
-            <p>Le site se lit dans l’ordre des onglets. Les bases de la comptabilité donnent le vocabulaire, les documents montrent ce que l’on tire des comptes, les exercices permettent de s’entraîner, et les formules comme le plan comptable servent de référence à tout moment.</p>
+            <p>Le site se lit dans l’ordre des onglets. Les bases de la comptabilité donnent le vocabulaire, les documents montrent ce que l’on tire des comptes, le droit et le management donnent le cadre dans lequel l’entreprise est créée et dirigée, les exercices permettent de s’entraîner, et les formules comme le plan comptable servent de référence à tout moment.</p>
           </div>
           <ul class="parcours">
             ${parcours.map(([href, titre, texte]) => `
@@ -239,7 +244,7 @@
               <p class="pied-texte">Plan de comptes conforme au règlement ANC n° 2014-03, version consolidée au 1er janvier 2026. Les montants des exemples et des exercices sont ceux d’entreprises fictives, construits pour être cohérents d’un document à l’autre.</p>
             </div>
             <nav class="pied-nav" aria-label="Plan du site">
-              <a href="#/comptabilite">Comptabilité</a><a href="#/documents">Documents financiers</a><a href="#/exercices">Exercices</a><a href="#/formules">Formules</a><a href="#/pcg">Plan comptable général</a>
+              <a href="#/comptabilite">Comptabilité</a><a href="#/documents">Documents financiers</a><a href="#/droit">Droit</a><a href="#/management">Management</a><a href="#/exercices">Exercices</a><a href="#/formules">Formules</a><a href="#/pcg">Plan comptable général</a>
             </nav>
           </div>
         </footer>
@@ -279,6 +284,15 @@
           const score = numero ? (u.comptes.includes(q) ? 2 : -1) : nt.startsWith(q) ? 1.2 : nt.split(/[\s(’'-]+/).some((w) => w.startsWith(q)) ? 2.2 : -1;
           if (score >= 0) res.push({ score, nom: u.titre, href: `#/comptabilite/${u.module.id}/${u.k}`, info: "Écriture : " + u.module.titre });
         });
+        if (!numero) Object.keys(COURS).forEach((o) => coursModules(o).forEach(({ m, p }) => {
+          const scoreDe = (t) => { const n = norm(t); return n.startsWith(q) ? 0 : n.split(/[\s(’'-]+/).some((w) => w.startsWith(q)) ? 1 : -1; };
+          const sm = scoreDe(m.titre);
+          if (sm >= 0) res.push({ score: 1.3 + sm, nom: m.titre, href: `#/${o}/${m.id}`, info: "Cours : " + p.titre });
+          m.sections.forEach((s, i) => {
+            const ss = scoreDe(s.titre);
+            if (ss >= 0) res.push({ score: 1.4 + ss, nom: s.titre, href: `#/${o}/${m.id}/${i + 1}`, info: p.titre + " : " + m.titre });
+          });
+        }));
       }
       res.sort((a, b) => a.score - b.score || a.nom.localeCompare(b.nom, "fr"));
       const top = res.slice(0, globale ? 12 : 10);
@@ -1130,6 +1144,68 @@
   }
 
   /* ======================================================================
+     COURS (DROIT, MANAGEMENT) : même moteur pour tous les onglets de cours
+     window.COURS.<onglet> = { titre, intro, maj, parties: [{ id, titre, modules }] }
+     ====================================================================== */
+  const COURS = window.COURS || {};
+  const coursModules = (onglet) => (COURS[onglet] ? COURS[onglet].parties.flatMap((p) => p.modules.map((m) => ({ m, p }))) : []);
+
+  function blocCoursHTML(b) {
+    switch (b.t) {
+      case "liste": return `<ul class="cours-liste">${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+      case "tableau": return `<div class="jr-wrap"><table class="cpt-table cours-table">
+          <thead><tr>${b.entetes.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+          <tbody>${b.lignes.map((l) => `<tr>${l.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table></div>`;
+      case "note": return `<p class="cours-note"><strong>Point de vigilance.</strong> ${esc(b.x)}</p>`;
+      case "sources": return `<ul class="cours-sources">${b.items.map(([l, u]) => /^https:\/\//.test(u)
+        ? `<li><a class="link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a><span>${esc(new URL(u).hostname.replace(/^www\./, ""))}</span></li>` : "").join("")}</ul>`;
+      default: return blocHTML(b);
+    }
+  }
+
+  function renderCours(onglet, moduleId, sectionNo) {
+    currentDoc = null;
+    const c = COURS[onglet];
+    const tous = coursModules(onglet);
+    const idx = Math.max(0, tous.findIndex((x) => x.m.id === moduleId));
+    const { m, p } = tous[idx];
+    const suivant = tous[idx + 1];
+    app.innerHTML = `
+      <div class="container">
+        <header class="page-head">
+          <h1>${esc(c.titre)}</h1>
+          <p>${esc(c.intro)}</p>
+          ${c.maj ? `<p class="cours-maj">${esc(c.maj)}</p>` : ""}
+        </header>
+        <nav class="doc-nav cours-parties" aria-label="Parties du cours">
+          ${c.parties.map((x) => `<a href="#/${onglet}/${x.modules[0].id}" class="${x.id === p.id ? "is-active" : ""}">${esc(x.titre)}</a>`).join("")}
+        </nav>
+        <nav class="doc-nav cpt-nav cours-nav" aria-label="Modules : ${esc(p.titre)}">
+          ${p.modules.map((x) => `<a href="#/${onglet}/${x.id}" class="${x.id === m.id ? "is-active" : ""}">${esc(x.titre)}</a>`).join("")}
+        </nav>
+        <article class="cpt-module">
+          <header class="cpt-module-head">
+            <h2>${esc(m.titre)}</h2>
+            <p>${esc(m.intro)}</p>
+            ${m.sections.length > 2 ? `<ul class="cpt-sommaire cours-sommaire">${m.sections.map((s, i) => `<li><a href="#/${onglet}/${m.id}/${i + 1}">${esc(s.titre)}</a></li>`).join("")}</ul>` : ""}
+          </header>
+          ${m.sections.map((s, i) => `<section class="cpt-section cours-section" id="section-${i + 1}"><h2>${esc(s.titre)}</h2>${s.blocs.map(blocCoursHTML).join("")}</section>`).join("")}
+          ${suivant ? `<p class="cpt-suivant">Module suivant : <a class="link" href="#/${onglet}/${suivant.m.id}">${esc(suivant.m.titre)}</a>${suivant.p.id !== p.id ? ` (${esc(suivant.p.titre)})` : ""}</p>` : ""}
+        </article>
+        <div class="footer-space"></div>
+      </div>`;
+    app.querySelectorAll(".doc-nav .is-active").forEach((a) => {
+      const nav = a.parentElement;
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+    });
+    window.scrollTo(0, 0);
+    const cible = sectionNo && document.getElementById("section-" + sectionNo);
+    if (cible) cible.scrollIntoView({ block: "start" });
+    return { m, p };
+  }
+
+  /* ======================================================================
      EXERCICES
      ====================================================================== */
   const EX = window.EXERCICES;
@@ -1238,6 +1314,10 @@
       section = "comptabilite";
       const m = renderComptabilite(parts[1], parts[2]);
       document.title = m.titre + " | Comptabilité";
+    } else if (COURS[parts[0]]) {
+      section = parts[0];
+      const { m, p } = renderCours(parts[0], parts[1], parts[2]);
+      document.title = m.titre + " | " + p.titre;
     } else if (parts[0] === "pcg") {
       section = "pcg";
       const x = renderPCG(parts[1]);

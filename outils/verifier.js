@@ -74,6 +74,31 @@ COMPTA.forEach((m) => {
   (m.ecritures || []).forEach((e) => e.exemple.ecritures.forEach((x) => controlerEcriture(x, `${m.id} / ${e.titre}`)));
 });
 
+// Cours (droit, management) : identifiants uniques, blocs connus, liens officiels en https
+for (const f of ["droit-societes", "droit-travail", "management"]) {
+  vm.runInContext(lire(`js/data/${f}.js`), ctx, { filename: `js/data/${f}.js` });
+}
+const BLOCS_COURS = new Set(["p", "h", "formule", "dl", "liste", "tableau", "note", "sources"]);
+let modulesCours = 0;
+for (const [onglet, c] of Object.entries(ctx.window.COURS || {})) {
+  const ids = new Set();
+  for (const k of ["titre", "intro"]) if (!c[k]) erreur(`cours ${onglet} : champ ${k} manquant`);
+  c.parties.forEach((p) => p.modules.forEach((m) => {
+    modulesCours++;
+    if (ids.has(m.id)) erreur(`cours ${onglet} : module ${m.id} en double`);
+    ids.add(m.id);
+    if (!m.titre || !m.intro || !m.sections.length) erreur(`cours ${onglet}/${m.id} : titre, intro ou sections manquants`);
+    m.sections.forEach((s) => s.blocs.forEach((b) => {
+      const ou = `cours ${onglet}/${m.id} / ${s.titre}`;
+      if (!BLOCS_COURS.has(b.t)) erreur(`${ou} : bloc inconnu ${b.t}`);
+      if (b.t === "tableau") b.lignes.forEach((l) => { if (l.length !== b.entetes.length) erreur(`${ou} : ligne de tableau de ${l.length} cases pour ${b.entetes.length} colonnes`); });
+      if (b.t === "sources") b.items.forEach(([, u]) => { if (!/^https:\/\/[a-z0-9.-]+\//.test(u)) erreur(`${ou} : lien non https ${u}`); });
+      const texte = JSON.stringify(b);
+      if (/« | »/.test(texte)) erreur(`${ou} : espace ordinaire dans des guillemets (mettre une espace insécable)`);
+    }));
+  }));
+}
+
 // ---------- 3. Sécurité ----------
 const html = lire("index.html");
 const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
@@ -97,7 +122,7 @@ for (const f of fichiersJS) {
 if (/@import|url\(\s*["']?(https?:)?\/\//.test(lire("css/style.css"))) erreur("css/style.css : ressource chargée depuis un autre site");
 
 // ---------- Bilan ----------
-console.log(`${fichiersJS.length} fichiers JavaScript, ${Object.keys(POSTES).length} postes, ${DOCUMENTS.length} documents, ${FORMULES.length} formules, ${COMPTA.length} modules, ${ecritures} écritures chiffrées, ${comptesPCG.size} comptes du PCG`);
+console.log(`${fichiersJS.length} fichiers JavaScript, ${Object.keys(POSTES).length} postes, ${DOCUMENTS.length} documents, ${FORMULES.length} formules, ${COMPTA.length} modules de comptabilité, ${modulesCours} modules de cours, ${ecritures} écritures chiffrées, ${comptesPCG.size} comptes du PCG`);
 if (erreurs.length) {
   erreurs.forEach((m) => console.error("ERREUR " + m));
   console.error(`${erreurs.length} erreur(s)`);
