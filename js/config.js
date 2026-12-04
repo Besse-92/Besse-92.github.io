@@ -11,7 +11,7 @@
    progression reste enregistrée dans le navigateur.
    ========================================================================== */
 window.CONFIG_COMPTES = {
-  url: "",
-  cle: "",
+  url: "https://ioavqhfehoodscinvhtn.supabase.co",
+  cle: "sb_publishable_yxhNOSGpv6qaDXCfGYXpSw__xKH5Q5E",
   google: false
 };
