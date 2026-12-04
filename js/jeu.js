@@ -24,8 +24,13 @@
     catch (e) { return null; }
   }
   function sauver() {
+    if (partie) partie.majLe = Date.now();
+    if (window.Compte) window.Compte.signaler("partie");
     try { localStorage.setItem(CLE, JSON.stringify(partie)); return true; } catch (e) { return false; }
   }
+  // Avec l'espace utilisateur activé, il faut être connecté pour jouer
+  const compte = () => window.Compte && window.Compte.actif() ? window.Compte : null;
+  const connexionRequise = () => { const c = compte(); return !!c && (!c.pret() || !c.utilisateur()); };
   function graineAleatoire() {
     try { return window.crypto.getRandomValues(new Uint32Array(1))[0] || 1; } catch (e) { return Math.floor(Math.random() * 4294967295) || 1; }
   }
@@ -59,7 +64,12 @@
           <h1>Jeu de gestion</h1>
           <p>Créez votre entreprise, puis dirigez-la pendant un exercice complet de 52 semaines. Vous fixez les prix, recrutez, investissez, empruntez et gérez la trésorerie. Chaque semaine, un événement exceptionnel survient : dégât des eaux, subvention, contrôle de l’URSSAF, client qui fait faillite… Les écritures comptables sont passées automatiquement et expliquées.</p>
         </header>
-        ${partie ? `
+        ${connexionRequise() ? `
+          <section class="jeu-reprise">
+            <h2>${compte().pret() ? "Connectez-vous pour jouer" : "Chargement de votre session…"}</h2>
+            <p>Le jeu de gestion est réservé aux membres : votre partie est enregistrée dans votre compte et vous la retrouvez sur tous vos appareils. L’inscription est gratuite.</p>
+            <div class="x-actions"><a class="btn btn-primary" href="#/compte">Se connecter ou créer un compte</a></div>
+          </section>` : partie ? `
           <section class="jeu-reprise">
             <h2>${esc(partie.entreprise.nom)}</h2>
             <p>${esc(partie.entreprise.forme)}, ${esc(D.secteurs[partie.entreprise.secteur].nom.toLowerCase())}. ${partie.fin ? (partie.fin.type === "liquidation" ? "Partie terminée par une liquidation judiciaire." : "Exercice terminé.") : `${esc(M.libelleSemaine(partie.semaine))}, trésorerie de ${eur(M.tresorerie(partie))}.`}</p>
@@ -90,7 +100,7 @@
         </section>
         <section class="cpt-section">
           <h2>Sauvegarde</h2>
-          <p class="cpt-p">La partie est enregistrée dans ce navigateur, sur cet appareil. L’espace utilisateur, en préparation, permettra de la retrouver sur tous vos appareils ; la connexion sera alors nécessaire pour jouer.</p>
+          <p class="cpt-p">${compte() ? "La partie est enregistrée dans votre compte après chaque action, avec une copie dans ce navigateur : vous la retrouvez sur tous vos appareils." : "La partie est enregistrée dans ce navigateur, sur cet appareil. L’espace utilisateur, en préparation, permettra de la retrouver sur tous vos appareils ; la connexion sera alors nécessaire pour jouer."}</p>
         </section>
         <div class="footer-space"></div>
       </div>`;
@@ -99,6 +109,7 @@
       if (btn.dataset.confirme) {
         partie = null; rapports = []; brouillon = null;
         try { localStorage.removeItem(CLE); } catch (e) { /* stockage indisponible */ }
+        if (window.Compte) window.Compte.signaler("partie");
         location.hash = "#/jeu/creation";
       } else {
         btn.dataset.confirme = "1";
@@ -711,7 +722,8 @@
      ROUTAGE
      ====================================================================== */
   function render(app, parts) {
-    if (parts[1] === "creation") renderCreation(app);
+    if (connexionRequise()) renderAccueil(app);
+    else if (parts[1] === "creation") renderCreation(app);
     else if (parts[1] === "partie") renderPartie(app, parts[2] || "tableau");
     else renderAccueil(app);
   }
@@ -720,5 +732,12 @@
     if (parts[1] === "partie" && partie) return partie.entreprise.nom + " | Jeu de gestion";
     return "Jeu de gestion";
   }
-  window.Jeu = { render, titre };
+  // Échanges avec l'espace utilisateur (js/compte.js) : jamais de renvoi vers le serveur ici
+  function exporter() { return partie; }
+  function importer(p) {
+    partie = p && p.version === 1 ? p : null;
+    rapports = []; message = null;
+    try { if (partie) localStorage.setItem(CLE, JSON.stringify(partie)); else localStorage.removeItem(CLE); } catch (e) { /* stockage indisponible */ }
+  }
+  window.Jeu = { render, titre, exporter, importer };
 })();

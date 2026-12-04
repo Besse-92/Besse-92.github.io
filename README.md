@@ -48,6 +48,31 @@ Le dépôt est prêt à devenir public tout en restant protégé :
 Côté compte GitHub, activer la double authentification (**Settings > Password and authentication**)
 protège le dépôt même si le mot de passe est découvert.
 
+## Espace utilisateur (Supabase)
+Le site fonctionne entièrement sans compte, sauf le jeu de gestion une fois l’espace utilisateur
+activé. Tant que `js/config.js` est vide, l’espace utilisateur est désactivé : la progression, les
+scores et la partie restent dans le navigateur, et sont repris dans le compte à la première connexion.
+
+Mise en service :
+1. Créer un projet sur supabase.com, dans une région de l’Union européenne (Paris ou Francfort).
+2. Dans SQL Editor, exécuter le contenu de `outils/supabase.sql` (tables, règles d’accès limitées
+   aux données de chaque utilisateur, fonction de suppression du compte).
+3. Authentication > URL Configuration : Site URL `https://besse-92.github.io`, et ajouter
+   `https://besse-92.github.io/**` aux Redirect URLs.
+4. Authentication > Sign In / Providers > Email : laisser la confirmation de l’adresse activée et
+   fixer la longueur minimale du mot de passe à 10 caractères.
+5. Google : dans la console Google Cloud, créer un identifiant OAuth de type « Application Web »
+   avec pour URI de redirection autorisée `https://<identifiant>.supabase.co/auth/v1/callback`,
+   puis coller l’ID client et le code secret dans Authentication > Sign In / Providers > Google.
+6. Reporter l’adresse du projet et la clé publique (« publishable key ») dans `js/config.js`, et
+   l’adresse dans la directive `connect-src` de `index.html`. Ne jamais utiliser la clé secrète
+   (« secret » ou « service_role ») dans le site. `node outils/verifier.js` contrôle la cohérence.
+7. Pour plus de quelques inscriptions par heure, configurer un serveur d’envoi d’e-mails (SMTP)
+   dans Authentication > Emails : l’envoi intégré de Supabase est volontairement limité.
+
+La bibliothèque `js/vendor/supabase-2.119.2.js` (licence MIT) est hébergée sur le site, comme
+l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `eval`, ni code dynamique.
+
 ## Contenu
 - Accueil : présentation, recherche dans tout le site (postes, comptes du PCG, écritures, cours de droit et de management),
   parcours conseillé onglet par onglet, accès direct aux documents.
@@ -124,7 +149,11 @@ protège le dépôt même si le mot de passe est découvert.
     js/data/jeu-evenements.js  jeu : événements hebdomadaires et leurs écritures
     js/jeu-moteur.js         jeu : simulation et comptabilité, sans accès à la page
     js/jeu.js                jeu : écrans (création, tableau de bord, décisions, comptes)
-    js/progression.js        modules de cours marqués comme terminés
+    js/progression.js        modules de cours terminés et meilleurs scores aux exercices
+    js/config.js             adresse et clé publique du projet Supabase
+    js/compte.js             espace utilisateur : connexion, synchronisation, données
+    js/vendor/               bibliothèque Supabase (licence MIT)
+    outils/supabase.sql      schéma de la base et règles d’accès
     js/exercices.js          calcul des documents, énoncés, corrections et export
     js/couleurs.js           code couleur : nature de chaque compte, légende
     js/emprunt.js            calcul des tableaux d’emprunt

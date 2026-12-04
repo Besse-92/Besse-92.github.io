@@ -173,7 +173,14 @@ else {
   for (const d of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "object-src 'none'", "base-uri 'none'"]) {
     if (!csp.includes(d)) erreur(`index.html : la politique de sécurité doit contenir ${d}`);
   }
-  if (/unsafe-(inline|eval)|https?:|\*/.test(csp)) erreur("index.html : la politique de sécurité ne doit autoriser ni code en ligne ni autre site");
+  // Seule exception : l'adresse du projet Supabase (espace utilisateur), dans connect-src uniquement
+  const cfg = {}; vm.runInContext(lire("js/config.js"), vm.createContext({ window: cfg }));
+  const urlCompte = (cfg.CONFIG_COMPTES || {}).url || "";
+  if (urlCompte && !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(urlCompte)) erreur("js/config.js : l’adresse doit être de la forme https://<identifiant>.supabase.co, sans barre finale");
+  const connect = (csp.match(/connect-src ([^;]+)/) || [])[1] || "";
+  const attendu = urlCompte ? `'self' ${urlCompte}` : "'self'";
+  if (connect.trim() !== attendu) erreur(`index.html : connect-src doit valoir « ${attendu} » d’après js/config.js`);
+  if (/unsafe-(inline|eval)|\*/.test(csp) || /https?:/.test(csp.replace(/connect-src [^;]+/, ""))) erreur("index.html : la politique de sécurité ne doit autoriser ni code en ligne ni autre site");
 }
 // (la balise canonical ne charge rien : elle indique seulement l'adresse officielle du site)
 if (/<script[^>]+src="(https?:)?\/\//i.test(html) || /<link(?![^>]*rel="canonical")[^>]+href="(https?:)?\/\//i.test(html)) erreur("index.html : ressource chargée depuis un autre site");

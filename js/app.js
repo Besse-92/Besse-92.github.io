@@ -9,6 +9,7 @@
                                      séries de QCM et cas pratiques par thème
      #/droit/<module>, #/management/<module>   cours
      #/jeu/<écran>/<onglet>          jeu de gestion (js/jeu.js)
+     #/compte                        espace utilisateur (js/compte.js)
      #/formules                      formulaire alphabétique
      #/pcg/<compte>                  plan comptable général
    Les montants ne sont visibles qu'après un clic sur le bouton EXEMPLE
@@ -1432,6 +1433,9 @@
   /* ======================================================================
      ROUTEUR
      ====================================================================== */
+  // Connexion, déconnexion, synchronisation : on redessine les pages qui en dépendent
+  if (window.Compte) window.Compte.surChangement(() => { if (/^#\/(jeu|compte)/.test(location.hash)) route(); });
+
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
     let section = "docs";
@@ -1463,6 +1467,11 @@
       currentDoc = null;
       window.Jeu.render(app, parts);
       document.title = window.Jeu.titre(parts);
+    } else if (parts[0] === "compte" && window.Compte) {
+      section = "compte";
+      currentDoc = null;
+      window.Compte.render(app);
+      document.title = "Mon compte | " + TITRE_SITE;
     } else if (parts[0] === "documents") {
       currentDoc = null;
       renderDocuments();

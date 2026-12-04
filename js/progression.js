@@ -25,6 +25,7 @@
       const l = lire(), k = cle(onglet, id);
       const fait = !l.includes(k);
       ecrire(fait ? l.concat(k) : l.filter((x) => x !== k));
+      if (window.Compte) window.Compte.signaler("progression");
       return fait;
     },
     nombre: () => lire().length,
@@ -35,7 +36,14 @@
       if (!avant || bonnes / total > avant.bonnes / avant.total) {
         tous[serie] = { bonnes, total, date: new Date().toISOString().slice(0, 10) };
         try { localStorage.setItem(CLE_SCORES, JSON.stringify(tous)); } catch (e) { /* stockage indisponible */ }
+        if (window.Compte) window.Compte.signaler("progression");
       }
+    },
+    // Échanges avec l'espace utilisateur (js/compte.js)
+    exporter: () => ({ modules: lire(), scores: lireScores() }),
+    importer(x) {
+      ecrire(Array.isArray(x.modules) ? x.modules.filter((m) => typeof m === "string") : []);
+      try { localStorage.setItem(CLE_SCORES, JSON.stringify(x.scores && typeof x.scores === "object" ? x.scores : {})); } catch (e) { /* stockage indisponible */ }
     }
   };
 })();
