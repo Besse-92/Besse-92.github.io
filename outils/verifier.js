@@ -99,6 +99,44 @@ for (const [onglet, c] of Object.entries(ctx.window.COURS || {})) {
   }));
 }
 
+// Jeu de gestion : une année simulée par secteur, en pilotage automatique.
+// Chaque écriture doit être équilibrée et n'utiliser que des comptes du PCG,
+// et le bilan de clôture doit être équilibré.
+for (const f of ["js/data/jeu-secteurs.js", "js/data/jeu-evenements.js", "js/jeu-moteur.js"]) vm.runInContext(lire(f), ctx, { filename: f });
+const JM = ctx.window.JeuMoteur, JD = ctx.window.JEU_DONNEES;
+let partiesJeu = 0;
+for (const [k, x] of Object.entries(JD.deblocages)) {
+  const [onglet, id] = x.module;
+  const existe = onglet === "comptabilite" ? COMPTA.some((m) => m.id === id)
+    : !!(ctx.window.COURS[onglet] && ctx.window.COURS[onglet].parties.some((p) => p.modules.some((m) => m.id === id)));
+  if (!existe) erreur(`jeu : la fonction ${k} renvoie vers un module inexistant (${onglet}/${id})`);
+}
+const idsEv = new Set();
+ctx.window.JEU_EVENEMENTS.forEach((e) => { if (idsEv.has(e.id)) erreur(`jeu : événement ${e.id} en double`); idsEv.add(e.id); });
+for (const secteur of Object.keys(JD.secteurs)) {
+  for (const graine of [7, 4242]) {
+    const auto = {};
+    ["nom", "marque", "zone", "forme", "associes", "partJoueur", "local", "equipement", "vehicule", "effectif", "salaire", "remuneration", "stockCible", "capital", "titres", "liberation", "emprunt", "duree"].forEach((c) => { auto[c] = true; });
+    const r = JM.creer({ auto, secteur }, graine);
+    if (!r.ok) { erreur(`jeu ${secteur} : création refusée (${r.erreurs.join(" ; ")})`); continue; }
+    const st = r.partie;
+    let garde = 0;
+    while (!st.fin && garde++ < 60) JM.avancer(st);
+    if (!st.fin) erreur(`jeu ${secteur} : la partie ne se termine pas`);
+    partiesJeu++;
+    st.journal.forEach((e) => {
+      let d = 0, c = 0;
+      e.lignes.forEach(([cpt, deb, cre]) => {
+        if (!comptesPCG.has(cpt)) erreur(`jeu ${secteur} : compte ${cpt} absent du PCG (${e.libelle})`);
+        d += deb || 0; c += cre || 0;
+      });
+      if (Math.round(d * 100) !== Math.round(c * 100)) erreur(`jeu ${secteur} : écriture déséquilibrée (${e.libelle})`);
+    });
+    const et = JM.etats(st);
+    if (Math.abs(et.bilan.totalActif - et.bilan.totalPassif) > 1) erreur(`jeu ${secteur} : bilan déséquilibré de ${Math.round(et.bilan.totalActif - et.bilan.totalPassif)} €`);
+  }
+}
+
 // ---------- 3. Sécurité ----------
 const html = lire("index.html");
 const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
@@ -122,7 +160,7 @@ for (const f of fichiersJS) {
 if (/@import|url\(\s*["']?(https?:)?\/\//.test(lire("css/style.css"))) erreur("css/style.css : ressource chargée depuis un autre site");
 
 // ---------- Bilan ----------
-console.log(`${fichiersJS.length} fichiers JavaScript, ${Object.keys(POSTES).length} postes, ${DOCUMENTS.length} documents, ${FORMULES.length} formules, ${COMPTA.length} modules de comptabilité, ${modulesCours} modules de cours, ${ecritures} écritures chiffrées, ${comptesPCG.size} comptes du PCG`);
+console.log(`${fichiersJS.length} fichiers JavaScript, ${Object.keys(POSTES).length} postes, ${DOCUMENTS.length} documents, ${FORMULES.length} formules, ${COMPTA.length} modules de comptabilité, ${modulesCours} modules de cours, ${ecritures} écritures chiffrées, ${comptesPCG.size} comptes du PCG, ${partiesJeu} parties du jeu simulées`);
 if (erreurs.length) {
   erreurs.forEach((m) => console.error("ERREUR " + m));
   console.error(`${erreurs.length} erreur(s)`);

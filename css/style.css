@@ -628,7 +628,7 @@ a.btn { display: inline-block; text-decoration: none; }
   .parcours a { padding: 22px 0; }
   .parcours-titre { font-size: 21px; }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1020px) {
   .brand { display: none; }
   .topbar { justify-content: flex-end; }
 }
@@ -654,3 +654,127 @@ a.btn { display: inline-block; text-decoration: none; }
 .pcg-item.is-selected .pcg-num { color: var(--text); }
 .doc-header p.legende { margin-top: 10px; font-size: 15.5px; color: var(--muted); }
 .jr th.jr-cpt { font-family: var(--sans); }
+
+/* ---------- Progression dans les cours ---------- */
+.progression { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line-strong); }
+.progression p { flex: 1 1 320px; margin: 0; font-size: 16px; color: var(--muted); }
+.progression .btn.is-fait { background: var(--selected); border-color: var(--line-strong); }
+
+/* ---------- Jeu de gestion ---------- */
+.jeu-demarrer { margin-top: 28px; }
+.jeu-reprise { margin-top: 36px; padding: 22px 24px; background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px; }
+.jeu-reprise h2 { font-size: 24px; }
+.jeu-reprise p { margin-top: 8px; color: var(--text-2); }
+.jeu-reprise .x-actions { margin-top: 16px; }
+.jeu-note { margin-top: 12px; font-size: 16px; color: var(--muted); }
+.jeu-bon { color: var(--c-produit); }
+.jeu-moyen { color: var(--c-charge); }
+.jeu-mauvais { color: var(--neg); }
+.jeu-gris { color: var(--muted); }
+.jeu-num { font-family: var(--mono); white-space: nowrap; text-align: right; }
+.jeu-formule { display: block; font-size: 14.5px; color: var(--muted); }
+.jeu-aide { margin-top: 6px; font-size: 15.5px; color: var(--muted); max-width: 78ch; }
+.jeu-verrou { margin-top: 10px; font-size: 15.5px; color: var(--text-2); max-width: 78ch; }
+.jeu-alerte { margin-top: 14px; padding: 12px 16px; max-width: 78ch; border: 1px solid var(--neg); border-radius: 6px; color: var(--text); font-size: 16px; }
+.jeu-message { margin-top: 20px; padding: 12px 16px; background: var(--selected); border-radius: 6px; font-size: 16px; max-width: 78ch; }
+.jeu-message-erreur { background: transparent; border: 1px solid var(--neg); }
+
+.jeu input, .jeu select, .jeu-form input, .jeu-form select {
+  font: inherit; font-size: 16.5px; color: var(--text); background: var(--bg-raised);
+  border: 1px solid var(--line-strong); border-radius: 2px; padding: 7px 10px; max-width: 100%;
+}
+.jeu input:focus, .jeu select:focus, .jeu-form input:focus, .jeu-form select:focus { outline: none; border-color: var(--text); }
+.jeu input:disabled, .jeu select:disabled, .jeu-form input:disabled, .jeu-form select:disabled { color: var(--muted); background: transparent; }
+.jeu input[type="checkbox"], .jeu-form input[type="checkbox"] { width: 18px; height: 18px; padding: 0; accent-color: var(--text); }
+.jeu input[type="range"] { padding: 0; width: 260px; accent-color: var(--text); background: transparent; border: 0; }
+.jeu-auto, .jeu-check { display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Création */
+.jeu-creation { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 28px; }
+.jeu-groupe { font-size: 22px; margin-top: 36px; padding-bottom: 10px; border-bottom: 1px solid var(--line-strong); }
+.jeu-groupe:first-child { margin-top: 0; }
+.jeu-champ { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.jeu-champ > label { display: block; font-weight: 500; margin-bottom: 8px; }
+.jeu-champ-saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.jeu-champ-saisie input:not([type="checkbox"]), .jeu-champ-saisie select { flex: 1 1 240px; }
+.jeu-inpi { margin-top: 24px; color: var(--text-2); font-size: 16px; max-width: 78ch; }
+.jeu-resume { position: sticky; top: calc(var(--topbar-h) + 20px); padding: 22px 24px; background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px; }
+.jeu-resume h2 { font-size: 22px; }
+.jeu-resume h3 { font-size: 17px; margin-top: 22px; color: var(--text-2); }
+.jeu-resume .btn { margin-top: 22px; width: 100%; }
+.jeu-kv { margin: 8px 0 0; }
+.jeu-kv div { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+.jeu-kv dt { color: var(--text-2); }
+.jeu-kv dd { margin: 0; text-align: right; }
+.jeu-kv .is-total { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--text); }
+.jeu-kv .is-total dt { color: var(--text); }
+.jeu-erreurs { margin: 16px 0 0; padding: 0; list-style: none; color: var(--neg); font-size: 15.5px; }
+.jeu-erreurs li + li { margin-top: 6px; }
+
+/* Partie */
+.jeu-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 32px; padding: 44px 0 20px; }
+.jeu-tete h1 { font-size: 34px; line-height: 1.2; }
+.jeu-tete p { color: var(--text-2); margin-top: 6px; }
+.jeu-tete-droite { text-align: right; }
+.jeu-semaine { font-size: 16px; }
+.jeu-treso { font-size: 18px; color: var(--text-2); }
+.jeu-treso span { font-family: var(--mono); font-size: 22px; color: var(--text); margin-left: 6px; }
+.jeu-treso span.jeu-mauvais { color: var(--neg); }
+.jeu-avancer { justify-content: flex-end; margin-top: 12px; }
+.jeu-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; margin: 12px 0 0; }
+.jeu-kpi div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.jeu-kpi dt { font-size: 15px; color: var(--muted); }
+.jeu-kpi dd { margin: 4px 0 0; font-family: var(--mono); font-size: 21px; }
+.jeu-evenement { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line-strong); }
+.jeu-evenement h3 { font-size: 19px; margin-top: 4px; }
+.jeu-evenement > p { margin-top: 8px; color: var(--text-2); max-width: 78ch; }
+.jeu-evenement .jr-wrap { margin-top: 14px; }
+.jeu-ev-tete { display: flex; gap: 16px; font-size: 14.5px; color: var(--muted); }
+.jeu-graphique { margin: 10px 0 0; }
+.jeu-graphique svg { display: block; width: 100%; height: 200px; border-bottom: 1px solid var(--line); }
+.jeu-graphique figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 8px; font-size: 14.5px; color: var(--muted); }
+.jeu-g-barre { fill: var(--c-actif); }
+.jeu-g-neg { fill: var(--neg); }
+.jeu-g-ligne { fill: none; stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.jeu-g-zero { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.jeu-g-seuil { stroke: var(--neg); stroke-width: 1; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.jeu-fin { margin-top: 28px; padding: 22px 24px; background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px; }
+.jeu-fin h2 { font-size: 24px; }
+.jeu-fin h3 { font-size: 19px; margin-top: 22px; }
+.jeu-fin p { margin-top: 10px; color: var(--text-2); max-width: 78ch; }
+.jeu-fin .jr-wrap { margin-top: 14px; }
+.jeu-decision { margin-top: 36px; padding-top: 4px; }
+.jeu-decision > h2 { font-size: 21px; padding-bottom: 10px; border-bottom: 1px solid var(--line-strong); }
+.jeu-ligne-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+.jeu-ligne-action input[type="number"] { width: 160px; }
+.jeu-ligne-action output { font-family: var(--mono); min-width: 4.5ch; }
+.jeu-invest { margin: 12px 0 0; padding: 0; list-style: none; }
+.jeu-invest li { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.jeu-invest li div { display: grid; gap: 2px; }
+.jeu-invest span { font-size: 15.5px; color: var(--muted); }
+.jeu-recrutement { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 20px; align-items: end; margin-top: 16px; }
+.jeu-recrutement label { display: grid; gap: 6px; font-size: 15.5px; color: var(--text-2); }
+.jeu-sig { max-width: 640px; margin-top: 12px; }
+.jeu-ratios td, .jeu-personnel td { vertical-align: top; }
+.cpt-table td.jeu-bon { color: var(--c-produit); }
+.cpt-table td.jeu-moyen { color: var(--c-charge); }
+.cpt-table td.jeu-mauvais { color: var(--neg); }
+.cpt-table td.jeu-gris, .cpt-table tr.jeu-gris td { color: var(--muted); }
+
+@media (max-width: 900px) {
+  .jeu-creation { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .jeu-resume { position: static; }
+  .jeu-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jeu-tete-droite { text-align: left; }
+  .jeu-avancer { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .jeu-tete { padding-top: 32px; }
+  .jeu-tete h1 { font-size: 28px; }
+  .jeu-reprise, .jeu-resume, .jeu-fin { padding: 18px 16px; }
+  .jeu input[type="range"] { width: 100%; }
+  .jeu-ligne-action input[type="number"] { width: 100%; }
+  .jeu-invest li { flex-direction: column; align-items: flex-start; }
+  .jeu-graphique svg { height: 160px; }
+}

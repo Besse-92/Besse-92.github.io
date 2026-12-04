@@ -166,6 +166,7 @@
       ["#/documents", "Documents financiers", `Bilan, compte de résultat, soldes intermédiaires de gestion, flux de trésorerie : ${DOCS.length} documents décomposés en ${nbPostes} postes, chacun avec sa définition, son calcul et son objectif.`],
       ["#/droit", "Droit", `Le droit des sociétés, de la création à la disparition d’une société, avec chaque forme juridique en détail, puis le droit du travail, de l’embauche à la rupture du contrat. ${nbDroit} modules, avec les montants et les seuils en vigueur.`],
       ["#/management", "Management", `Les grandes théories, de Taylor et Fayol aux organisations actuelles, puis les outils du manager : objectifs, délégation, recrutement, tableaux de bord, conduite du changement. ${nbManagement} modules.`],
+      ["#/jeu", "Jeu de gestion", "Créez votre entreprise et dirigez-la pendant un an : prix, recrutements, investissements, emprunts, avec un événement imprévu chaque semaine. Les écritures sont passées et expliquées, le bilan et les ratios suivent vos décisions."],
       ["#/exercices", "Exercices", `${EX.length} entreprises, ${EX.length} énoncés corrigés. Choisissez les documents à travailler et exportez vos trames vers Excel, vierges ou préremplies.`],
       ["#/formules", "Formules", `Les ${FORMULES_ALL.length} formules utiles en finance d’entreprise, classées de A à Z, avec un lien vers le poste correspondant.`],
       ["#/pcg", "Plan comptable général", `Les ${PCGD.comptes.length} comptes du plan officiel en arborescence, avec pour chacun sa lecture, son fonctionnement et les écritures qui l’utilisent.`]
@@ -244,7 +245,7 @@
               <p class="pied-texte">Plan de comptes conforme au règlement ANC n° 2014-03, version consolidée au 1er janvier 2026. Les montants des exemples et des exercices sont ceux d’entreprises fictives, construits pour être cohérents d’un document à l’autre.</p>
             </div>
             <nav class="pied-nav" aria-label="Plan du site">
-              <a href="#/comptabilite">Comptabilité</a><a href="#/documents">Documents financiers</a><a href="#/droit">Droit</a><a href="#/management">Management</a><a href="#/exercices">Exercices</a><a href="#/formules">Formules</a><a href="#/pcg">Plan comptable général</a>
+              <a href="#/comptabilite">Comptabilité</a><a href="#/documents">Documents financiers</a><a href="#/droit">Droit</a><a href="#/management">Management</a><a href="#/exercices">Exercices</a><a href="#/jeu">Jeu de gestion</a><a href="#/formules">Formules</a><a href="#/pcg">Plan comptable général</a>
             </nav>
           </div>
         </footer>
@@ -1020,6 +1021,9 @@
     </table></div>`;
   }
 
+  // Fonctions partagées avec le jeu de gestion
+  window.Site = { esc, journalHTML, mt, intitule, lienCompte };
+
   function comptesTHTML(comptes) {
     return `<div class="cpt-t-grid">${comptes.map((t) => {
       const td = t.debit.reduce((s, x) => s + x[1], 0), tc = t.credit.reduce((s, x) => s + x[1], 0);
@@ -1088,6 +1092,21 @@
     </section>`;
   }
 
+  // Bouton « J'ai terminé ce module » : sert à débloquer des fonctions du jeu
+  const progressionHTML = (onglet, id) => window.Progression ? `<div class="progression">
+      <button type="button" class="btn${window.Progression.estFait(onglet, id) ? " is-fait" : ""}" data-progression="${esc(onglet)}/${esc(id)}" aria-pressed="${window.Progression.estFait(onglet, id)}">${window.Progression.estFait(onglet, id) ? "Module terminé" : "J’ai terminé ce module"}</button>
+      <p>Les modules terminés débloquent des décisions dans le <a class="link" href="#/jeu">jeu de gestion</a>. Votre progression est enregistrée dans ce navigateur.</p>
+    </div>` : "";
+  function brancherProgression() {
+    app.querySelectorAll("[data-progression]").forEach((b) => b.addEventListener("click", () => {
+      const [onglet, id] = b.dataset.progression.split("/");
+      const fait = window.Progression.basculer(onglet, id);
+      b.classList.toggle("is-fait", fait);
+      b.setAttribute("aria-pressed", String(fait));
+      b.textContent = fait ? "Module terminé" : "J’ai terminé ce module";
+    }));
+  }
+
   function renderComptabilite(moduleId, ecriture) {
     currentDoc = null;
     const idx = Math.max(0, COMPTA.findIndex((m) => m.id === moduleId));
@@ -1126,10 +1145,12 @@
             ${postes.length ? `<p class="cpt-postes">Postes liés dans les documents : ${postes.map((p) => `<a class="link" href="${posteHref(p)}">${esc(POSTES[p].nom)}</a>`).join(", ")}.</p>` : ""}
           </header>
           ${corps}
+          ${progressionHTML("comptabilite", m.id)}
           ${suivant ? `<p class="cpt-suivant">Module suivant : <a class="link" href="#/comptabilite/${suivant.id}">${esc(suivant.titre)}</a></p>` : ""}
         </article>
         <div class="footer-space"></div>
       </div>`;
+    brancherProgression();
     app.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (ev) => {
       ev.preventDefault();
       const cible = document.getElementById(a.dataset.scroll);
@@ -1191,10 +1212,12 @@
             ${m.sections.length > 2 ? `<ul class="cpt-sommaire cours-sommaire">${m.sections.map((s, i) => `<li><a href="#/${onglet}/${m.id}/${i + 1}">${esc(s.titre)}</a></li>`).join("")}</ul>` : ""}
           </header>
           ${m.sections.map((s, i) => `<section class="cpt-section cours-section" id="section-${i + 1}"><h2>${esc(s.titre)}</h2>${s.blocs.map(blocCoursHTML).join("")}</section>`).join("")}
+          ${progressionHTML(onglet, m.id)}
           ${suivant ? `<p class="cpt-suivant">Module suivant : <a class="link" href="#/${onglet}/${suivant.m.id}">${esc(suivant.m.titre)}</a>${suivant.p.id !== p.id ? ` (${esc(suivant.p.titre)})` : ""}</p>` : ""}
         </article>
         <div class="footer-space"></div>
       </div>`;
+    brancherProgression();
     app.querySelectorAll(".doc-nav .is-active").forEach((a) => {
       const nav = a.parentElement;
       if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
@@ -1326,6 +1349,11 @@
       section = "exercices";
       renderExercices();
       document.title = "Exercices | " + TITRE_SITE;
+    } else if (parts[0] === "jeu" && window.Jeu) {
+      section = "jeu";
+      currentDoc = null;
+      window.Jeu.render(app, parts);
+      document.title = window.Jeu.titre(parts);
     } else if (parts[0] === "documents") {
       currentDoc = null;
       renderDocuments();

@@ -79,6 +79,19 @@ protège le dépôt même si le mot de passe est découvert.
   théories des organisations, leadership, analyse stratégique, qualité et changement) puis la
   pratique (animer une équipe, recruter et intégrer, piloter l’activité, RSE et nouvelles
   organisations).
+- Onglet Jeu : jeu de gestion. Le joueur crée son entreprise (dénomination, marque avec rappel de
+  vérification sur data.inpi.fr, secteur parmi 7, zone, local, forme juridique, associés, capital,
+  nombre et valeur nominale des titres, libération, équipe, emprunt), chaque champ pouvant être
+  laissé en automatique. Il la dirige ensuite pendant 52 semaines : prix, marketing, stock, délais
+  de paiement, heures supplémentaires, primes, formation, recrutements et ruptures de contrat,
+  investissements, emprunts, apports en compte courant. Chaque semaine, un événement exceptionnel
+  tiré au hasard pour la partie (environ 80 au total) passe ses écritures, expliquées. Tableau de
+  bord (indicateurs, graphiques, ratios de santé financière avec repères), compte de résultat,
+  bilan, journal filtrable, hypothèses. Cessation des paiements puis liquidation judiciaire si la
+  trésorerie dépasse durablement le découvert autorisé ; à la clôture, inventaire, impôt sur les
+  sociétés et assemblée d’affectation du résultat. Certaines décisions se débloquent quand le
+  joueur marque comme terminé le module de cours correspondant. La partie et la progression sont
+  enregistrées dans le navigateur, en attendant l’espace utilisateur.
 - Onglet Formules : ~120 formules triées par ordre alphabétique, index A–Z et recherche.
 - Code couleur commun à tout le site, selon la nature du compte : actif en bleu (amortissements et
   dépréciations en bleu atténué), capitaux propres en lavande clair, provisions et dettes en lavande,
@@ -102,11 +115,17 @@ protège le dépôt même si le mot de passe est découvert.
     js/data/pcg.js           plan de comptes officiel (ANC, 1er janvier 2026)
     js/data/droit-*.js       cours de droit des sociétés et de droit du travail
     js/data/management.js    cours de management
+    js/data/jeu-secteurs.js  jeu : secteurs, zones, formes juridiques, hypothèses, déblocages
+    js/data/jeu-evenements.js  jeu : événements hebdomadaires et leurs écritures
+    js/jeu-moteur.js         jeu : simulation et comptabilité, sans accès à la page
+    js/jeu.js                jeu : écrans (création, tableau de bord, décisions, comptes)
+    js/progression.js        modules de cours marqués comme terminés
     js/exercices.js          calcul des documents, énoncés, corrections et export
     js/couleurs.js           code couleur : nature de chaque compte, légende
     js/emprunt.js            calcul des tableaux d’emprunt
     js/xlsx.js               génération des fichiers Excel, sans dépendance
-    outils/verifier.js       vérifications avant publication (lancées aussi par GitHub)
+    outils/verifier.js       vérifications avant publication, dont une année de jeu simulée
+                             par secteur (lancées aussi par GitHub)
     outils/configurer-github.sh  réglages de sécurité du dépôt sur GitHub
     .github/                 workflow de publication, Dependabot, propriétaire du code
     LICENSE, SECURITY.md     droits d’auteur, signalement des failles
