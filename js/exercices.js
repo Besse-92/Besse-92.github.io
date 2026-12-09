@@ -198,11 +198,23 @@
 
   const ordre = (docs) => window.DOCUMENTS.map((d) => d.id).filter((id) => docs.includes(id));
 
+  // Données de l'énoncé utiles à chaque document : un exercice sur un seul document ne montre que ce qu'il faut
+  const TOUT = ["ouverture", "cr", "operations", "cloture", "infos"];
+  const BESOINS = {
+    "compte-resultat": ["cr", "cession", "infos"], "sig": ["cr", "cession", "infos"], "caf": ["cr", "cession", "infos"],
+    "immobilisations": ["ouverture", "cr", "operations"]
+  };
+  const besoins = (docs) => new Set(docs.filter((d) => COMPTA.includes(d)).flatMap((d) => BESOINS[d] || TOUT));
+
   function enonceBlocks(sc, docs, numero, total) {
     const c = sc.cr, o = sc.ouverture, op = sc.operations, k = sc.cloture, p = sc.projet;
-    const blocks = [{ t: "head", titre: `Énoncé ${numero} sur ${total} : ${sc.nom}`, texte: `${sc.contexte} Les montants sont exprimés en milliers d’euros (k€).` }];
+    const seul = docs.length === 1;
+    const blocks = [{ t: "head", titre: seul ? `${titreDoc(docs[0])} : ${sc.nom}` : `Énoncé ${numero} sur ${total} : ${sc.nom}`, texte: `${sc.contexte} Les montants sont exprimés en milliers d’euros (k€).` }];
+    // Un seul document : la consigne vient tout de suite après la présentation
+    if (seul) blocks.push({ t: "questions", titre: "Travail à faire", items: [[titreDoc(docs[0]), CONSIGNES[docs[0]]]] });
+    const b = besoins(docs);
 
-    if (docs.some((d) => COMPTA.includes(d))) {
+    if (b.has("ouverture")) {
       blocks.push(S("Bilan au 31/12/N-1", [C(
         T("Actif", [
           ["Immobilisations incorporelles et corporelles (valeur brute)", o.immoBrut],
@@ -216,7 +228,9 @@
           [P("provisions_rc"), o.provisions], ["Emprunts auprès des établissements de crédit", o.emprunts], [P("cbc"), o.cbc],
           [P("dettes_fournisseurs"), o.fournisseurs], [P("dettes_fiscales_sociales"), o.dfs], [P("autres_dettes"), o.autresDettes], [P("pca"), o.pca]
         ]))]));
+    }
 
+    if (b.has("cr")) {
       blocks.push(S("Charges et produits de l’exercice N", [C(
         T("Charges", [
           [P("achats_marchandises"), c.achatsMarch], ["Variation de stock de marchandises (SI − SF)", c.varStockMarch],
@@ -232,7 +246,9 @@
           ["Reprises sur provisions pour risques et charges", c.reprises], [P("produits_financiers"), c.prodFin]
         ], "Les produits de cession et la valeur comptable des immobilisations cédées sont indiqués ci-dessous et restent à comptabiliser.")
       )]));
+    }
 
+    if (b.has("operations")) {
       blocks.push(S("Opérations de l’exercice N", [T("", [
         [`Acquisitions d’immobilisations (dont production immobilisée : ${fmt(c.prodImmo)})`, op.acquisitions],
         ["Cession d’immobilisations : valeur brute", op.cessBrut],
@@ -243,18 +259,28 @@
         ["Remboursements d’emprunts (capital)", op.remboursements],
         ["Dividendes versés (prélevés sur le résultat N-1, le reste est mis en réserves)", op.dividendes]
       ])]));
+    } else if (b.has("cession")) {
+      blocks.push(S("Cession d’immobilisations au cours de l’exercice N", [T("", [
+        ["Valeur brute des immobilisations cédées", op.cessBrut],
+        ["Amortissements cumulés des immobilisations cédées", op.cessAmort],
+        ["Prix de vente", op.cessPrix]
+      ])]));
+    }
 
+    if (b.has("cloture")) {
       blocks.push(S("Éléments du bilan au 31/12/N", [T("", [
         [P("creances_clients"), k.clients], [P("autres_creances"), k.autresCreances], [P("vmp"), k.vmp], [P("cca"), k.cca],
         [P("cbc"), k.cbc], [P("dettes_fournisseurs"), k.fournisseurs], [P("dettes_fiscales_sociales"), k.dfs], [P("autres_dettes"), k.autresDettes], [P("pca"), k.pca]
       ], "Les stocks de clôture se déduisent des stocks d’ouverture et des variations de stocks du compte de résultat. Les immobilisations financières sont inchangées.")]));
+    }
 
+    if (b.has("infos")) {
       blocks.push(S("Informations complémentaires", [L([
         "Le taux d’impôt sur les sociétés est de 25 %. La TVA applicable aux ventes et aux achats est de 20 %.",
         "Les reprises portent uniquement sur des provisions pour risques et charges.",
-        "Pour les ratios, l’année compte 360 jours et les stocks de clôture sont retenus comme stock moyen.",
-        "Dans le bilan fonctionnel, les charges et produits constatés d’avance sont rattachés à l’exploitation, les autres créances et autres dettes sont hors exploitation, et la trésorerie active regroupe les disponibilités et les VMP."
-      ])]));
+        docs.includes("ratios") ? "Pour les ratios, l’année compte 360 jours et les stocks de clôture sont retenus comme stock moyen." : "",
+        docs.includes("bilan-fonctionnel") ? "Dans le bilan fonctionnel, les charges et produits constatés d’avance sont rattachés à l’exploitation, les autres créances et autres dettes sont hors exploitation, et la trésorerie active regroupe les disponibilités et les VMP." : ""
+      ].filter(Boolean))]));
     }
 
     if (docs.includes("projet-investissement")) {
@@ -278,7 +304,7 @@
       ])]));
     }
 
-    blocks.push({ t: "questions", titre: "Travail à faire", items: ordre(docs).map((id) => [titreDoc(id), CONSIGNES[id]]) });
+    if (!seul) blocks.push({ t: "questions", titre: "Travail à faire", items: ordre(docs).map((id) => [titreDoc(id), CONSIGNES[id]]) });
     return blocks;
   }
 
