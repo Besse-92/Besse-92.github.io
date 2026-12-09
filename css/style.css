@@ -820,5 +820,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .cpte-form .btn { justify-self: start; }
 .cpte-ou { display: flex; align-items: center; gap: 14px; margin: 28px 0 20px; color: var(--muted); font-size: 15px; }
 .cpte-ou::before, .cpte-ou::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
-.cpte-google { width: 100%; max-width: 520px; }
+.cpte-google { width: 100%; max-width: 520px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.cpte-google-logo { width: 20px; height: 20px; flex: none; }
 .cpte-infos { max-width: 640px; }

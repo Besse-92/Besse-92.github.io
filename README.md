@@ -64,7 +64,8 @@ Mise en service :
 5. Google (facultatif) : dans la console Google Cloud, créer un identifiant OAuth de type « Application Web »
    avec pour URI de redirection autorisée `https://<identifiant>.supabase.co/auth/v1/callback`,
    puis coller l’ID client et le code secret dans Authentication > Sign In / Providers > Google,
-   et passer `google: true` dans `js/config.js`. Sans cela, seul l’e-mail est proposé.
+   puis enregistrer. Le bouton « Continuer avec Google » apparaît alors tout seul sur le site ;
+   tant que Google n’est pas activé dans Supabase, seul l’e-mail est proposé.
 6. Reporter l’adresse du projet et la clé publique (« publishable key ») dans `js/config.js`, et
    l’adresse dans la directive `connect-src` de `index.html`. Ne jamais utiliser la clé secrète
    (« secret » ou « service_role ») dans le site. `node outils/verifier.js` contrôle la cohérence.
