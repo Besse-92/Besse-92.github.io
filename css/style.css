@@ -38,6 +38,8 @@
   --c-rcharge: #c98a63;
   --c-produit: #5fd69a;
   --c-rproduit: #4fae80;
+  /* Parties d'un module de cours */
+  --c-partie: #f2c94c;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --topbar-h: 56px;
@@ -136,6 +138,11 @@ button { font: inherit; color: inherit; }
 .doc-header p.how { color: var(--muted); font-size: 16px; margin-top: 14px; }
 .doc-header .example-note { display: none; margin-top: 14px; font-size: 16px; color: var(--accent); }
 .show-example .doc-header .example-note { display: block; }
+.doc-infos { margin-bottom: 32px; }
+.doc-infos .how { color: var(--muted); font-size: 16px; }
+.doc-infos .legende { margin-top: 8px; }
+.doc-infos .example-note { display: none; margin-top: 10px; font-size: 16px; color: var(--accent); }
+.show-example .doc-infos .example-note { display: block; }
 
 .statement { display: grid; gap: 0 48px; }
 .statement.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -836,14 +843,20 @@ a.btn { display: inline-block; text-decoration: none; }
 .lat-contenu { min-width: 0; max-width: 800px; }
 .lat-h1 { font-size: 34px; line-height: 1.2; letter-spacing: -.01em; }
 .lat-chapeau { margin-top: 12px; font-size: 18px; color: var(--text-2); max-width: 70ch; }
-.lat-onglets { margin-top: 26px; }
+/* Parties du module : des boutons dans une couleur propre, la partie ouverte est pleine */
+.lat-onglets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+.lat-onglets a {
+  padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 6px;
+  font-size: 15.5px; line-height: 1.35; color: var(--c-partie); text-decoration: none;
+}
+.lat-onglets a:hover { border-color: var(--c-partie); }
+.lat-onglets a.is-active { background: var(--c-partie); border-color: var(--c-partie); color: var(--bg); }
 .lat-corps { margin-top: 28px; }
 .lat-corps > .cpt-section:first-child, .lat-corps > .cpt-ecriture:first-child { margin-top: 0; padding-top: 0; }
 .lat-corps > .legende { margin-top: 32px; }
 .lat-corps .cpt-section > h2:first-child { border-bottom: 0; padding-bottom: 0; }
 .lat-corps .f-entry:first-child { padding-top: 4px; }
 .intro-matiere { padding-top: 40px; }
-@media (min-width: 861px) { .lat-onglets { flex-wrap: wrap; overflow-x: visible; column-gap: 24px; row-gap: 0; } }
 @media (max-width: 860px) {
   .lat-grille { display: block; margin-top: 0; }
   .lat-side {
@@ -873,3 +886,18 @@ a.btn { display: inline-block; text-decoration: none; }
 
 /* ---------- Accueil : sous-titre ---------- */
 .hero-sous-titre { margin-top: 10px; font-size: 22px; color: var(--muted); letter-spacing: .01em; }
+
+/* ---------- Finance d'entreprise : document au centre, fiche du poste à droite ---------- */
+@media (min-width: 1500px) {
+  .lat-doc { max-width: 1680px; }
+  .lat-doc .lat-grille { grid-template-columns: 240px minmax(0, 1fr) 380px; gap: 44px; }
+  .lat-doc .lat-contenu { max-width: none; }
+}
+/* Entre la tablette et le grand écran, la fiche s'ouvre par-dessus, sur la droite */
+@media (min-width: 901px) and (max-width: 1499px) {
+  .lat-doc .panel {
+    position: fixed; top: var(--topbar-h); right: 0; bottom: 0; width: 420px; height: auto;
+    align-self: auto; z-index: 40; display: none;
+  }
+  .lat-doc .panel.is-open { display: block; }
+}

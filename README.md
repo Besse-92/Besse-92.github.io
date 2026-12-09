@@ -77,8 +77,9 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
 
 ## Contenu
 - Menu : Cours, Exercices, Jeu, Formules, PCG, Compte. L’onglet Cours regroupe les quatre matières
-  (Comptabilité, Finance d’entreprise, Droit, Management). Dans une matière, les modules sont listés
-  à gauche et chaque module est découpé en onglets (une section ou une écriture à la fois).
+  (Comptabilité, Finance d’entreprise, Droit, Management), toutes construites de la même façon :
+  modules (ou documents) listés à gauche, titre, chapeau, puis les parties du module en boutons
+  dorés, une partie affichée à la fois. En Finance d’entreprise, la fiche d’un poste s’ouvre à droite.
 - Accueil : recherche dans tout le site (postes, comptes du PCG, écritures, cours de droit et de
   management) et accès aux rubriques.
 - Police : Inter en graisse 600 pour tout le texte, 700 pour l’emphase.

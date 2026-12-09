@@ -111,44 +111,6 @@
   /* ======================================================================
      SOMMAIRE
      ====================================================================== */
-  function renderDocuments() {
-    const groupes = [];
-    DOCS.forEach((d) => {
-      let g = groupes.find((x) => x.nom === d.groupe);
-      if (!g) groupes.push((g = { nom: d.groupe, docs: [] }));
-      g.docs.push(d);
-    });
-
-    app.innerHTML = `
-      <div class="container lat-page">
-        ${navMatieres("documents")}
-        <section class="intro intro-matiere">
-          <h1>Finance d’entreprise</h1>
-          <div class="search" role="search">
-            <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher un poste, par exemple « excédent brut d’exploitation » ou « BFR »" aria-label="Rechercher un poste">
-            <ul class="search-results" id="home-results" role="listbox"></ul>
-          </div>
-        </section>
-
-        ${groupes.map((g) => `
-          <section class="index-group">
-            <h2>${esc(g.nom)}</h2>
-            <ul class="index-list">
-              ${g.docs.map((d) => `
-                <li><a href="#/doc/${d.id}">
-                  <span class="index-title">${esc(d.titre)}</span>
-                  <span class="index-desc">${esc(d.sousTitre)}</span>
-                </a></li>`).join("")}
-            </ul>
-          </section>`).join("")}
-
-        <div class="footer-space"></div>
-      </div>`;
-
-    setupHomeSearch();
-    window.scrollTo(0, 0);
-  }
-
   /* ======================================================================
      ACCUEIL
      ====================================================================== */
@@ -327,30 +289,32 @@
   const docEnCouleur = (doc) => (doc.colonnes || []).some((c) => (c.titre && window.Couleurs.titre(c.titre)) || c.sections.some((x) => x.titre && window.Couleurs.titre(x.titre, "actif")));
 
   function renderDoc(docId, posteId) {
-    const doc = docById(docId);
-    if (!doc) return renderDocuments();
+    const doc = docById(docId) || DOCS[0];
+    docId = doc.id;
 
     if (currentDoc !== docId || !document.getElementById("panel")) {
       currentDoc = docId;
       const cols = doc.colonnes || [];
-      app.innerHTML = `
-        <div class="doc-layout">
-          <div class="doc-main">
-            ${navMatieres("documents")}
-            <nav class="doc-nav doc-liste" aria-label="Documents">
-              ${DOCS.map((d) => `<a href="#/doc/${d.id}" class="${d.id === docId ? "is-active" : ""}">${esc(d.titre)}</a>`).join("")}
-            </nav>
-            <header class="doc-header">
-              <h1>${esc(doc.titre)}</h1>
-              <p>${esc(doc.description)}</p>
+      const groupes = [];
+      DOCS.forEach((d) => {
+        let g = groupes.find((x) => x.titre === d.groupe);
+        if (!g) groupes.push((g = { titre: d.groupe, items: [] }));
+        g.items.push({ href: `#/doc/${d.id}`, titre: d.titre, actif: d.id === docId });
+      });
+      app.innerHTML = pageLaterale({
+        classe: "lat-doc",
+        avant: navMatieres("documents"),
+        groupes,
+        titre: doc.titre,
+        chapeau: `<p class="lat-chapeau">${esc(doc.description)}</p>`,
+        contenu: `<div class="doc-corps">
+            <div class="doc-infos">
               <p class="how">Cliquez sur une ligne pour ouvrir sa fiche.</p>
               ${docEnCouleur(doc) ? window.Couleurs.legende(true) : ""}
               <p class="example-note">Montants de l’exemple : ${esc(ENT.nom)}, ${esc(ENT.exercice)}, en milliers d’euros.${doc.exempleNote ? " " + esc(doc.exempleNote) : ""}</p>
-            </header>
-
+            </div>
             ${doc.explications ? explicationsHTML(doc) : ""}
             ${doc.simulateur === "emprunt" ? simulateurHTML() : ""}
-
             ${doc.tableau ? tableauHTML(doc.tableau) : `
               <div class="statement${cols.length > 1 ? " cols-2" : ""}">
                 ${cols.map((c) => {
@@ -362,23 +326,20 @@
                   </div>`;
                 }).join("")}
               </div>`}
-
             ${doc.synthese ? `<div class="synthese">${sectionsHTML(doc.synthese)}</div>` : ""}
-          </div>
-          <aside class="panel" id="panel" aria-live="polite"></aside>
-        </div>`;
+          </div>`,
+        apres: `<aside class="panel" id="panel" aria-live="polite"></aside>`
+      });
 
       if (doc.simulateur === "emprunt") setupSimulateur();
-      app.querySelector(".doc-main").addEventListener("click", (e) => {
+      app.querySelector(".doc-corps").addEventListener("click", (e) => {
         const row = e.target.closest("[data-p]");
         if (!row) return;
         const p = row.dataset.p;
         const selected = (location.hash.split("/")[3] || "") === p;
         location.hash = selected ? `#/doc/${docId}` : `#/doc/${docId}/${p}`;
       });
-      window.scrollTo(0, 0);
-      const active = app.querySelector(".doc-nav .is-active");
-      if (active) active.scrollIntoView({ block: "nearest", inline: "center" });
+      apresRendu();
     }
 
     select(doc, POSTES[posteId] ? posteId : null);
@@ -1085,9 +1046,9 @@
   }
 
   // groupes : [{ titre, items: [{ href, titre, actif }] }] ; onglets : [{ href, titre, actif }]
-  function pageLaterale({ avant = "", groupes, titre, chapeau = "", onglets = [], contenu, pied = "", note = "" }) {
+  function pageLaterale({ classe = "", avant = "", groupes, titre, chapeau = "", onglets = [], contenu, pied = "", note = "", apres = "" }) {
     return `
-      <div class="container lat-page">
+      <div class="container lat-page ${classe}">
         ${avant}
         <div class="lat-grille">
           <nav class="lat-side" aria-label="Sommaire">
@@ -1100,13 +1061,14 @@
           <article class="lat-contenu">
             <h1 class="lat-h1">${esc(titre)}</h1>
             ${chapeau}
-            ${onglets.length > 1 ? `<nav class="doc-nav lat-onglets" aria-label="Parties">
+            ${onglets.length > 1 ? `<nav class="lat-onglets" aria-label="Parties du module">
               ${onglets.map((o) => `<a href="${o.href}" class="${o.actif ? "is-active" : ""}"${o.actif ? ' aria-current="page"' : ""}>${esc(o.titre)}</a>`).join("")}
             </nav>` : ""}
             <div class="lat-corps">${contenu}</div>
             ${pied}
             ${note ? `<p class="lat-note">${esc(note)}</p>` : ""}
           </article>
+          ${apres}
         </div>
         <div class="footer-space"></div>
       </div>`;
@@ -1472,9 +1434,8 @@
       renderCoursIndex();
       document.title = "Cours | " + TITRE_SITE;
     } else if (parts[0] === "documents") {
-      currentDoc = null;
-      renderDocuments();
-      document.title = "Finance d’entreprise | " + TITRE_SITE;
+      renderDoc(DOCS[0].id);
+      document.title = DOCS[0].titre + " | Finance d’entreprise";
     } else {
       section = "accueil";
       renderAccueil();
