@@ -1429,8 +1429,14 @@
   // Connexion, déconnexion, synchronisation : on redessine les pages qui en dépendent
   if (window.Compte) window.Compte.surChangement(() => { if (/^#\/(jeu|compte)/.test(location.hash)) route(); });
 
+  // Chaque nouvelle page s'ouvre en haut. Seules exceptions : choisir une ligne d'un document
+  // ou un compte du PCG, qui ouvre une fiche à côté sans quitter la page.
+  let pagePrecedente = null;
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+    const page = parts[0] === "doc" ? "doc/" + parts[1] : parts[0] === "pcg" ? "pcg" : parts.join("/");
+    if (page !== pagePrecedente) window.scrollTo(0, 0);
+    pagePrecedente = page;
     let section = "cours";
     if (parts[0] === "doc") {
       renderDoc(parts[1], parts[2]);
