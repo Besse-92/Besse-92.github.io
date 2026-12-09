@@ -210,7 +210,7 @@
       <div class="container">
         <header class="page-head">
           <h1>Mon compte</h1>
-          <p>Un compte gratuit permet de retrouver votre progression dans les cours, vos scores aux exercices et votre partie du jeu de gestion sur tous vos appareils. Les cours et les exercices restent accessibles sans compte ; le jeu de gestion demande une connexion.</p>
+          <p>Retrouvez votre progression et votre partie sur tous vos appareils. Le compte est gratuit et nécessaire pour le jeu.</p>
         </header>
         ${messageHTML()}
         ${corps}
@@ -357,7 +357,7 @@
       const donnees = { compte: { email: user.email, cree: user.created_at, connexion: (user.app_metadata || {}).providers }, progression: P().exporter(), partie: J() ? J().exporter() : null, exporte: new Date().toISOString() };
       const url = URL.createObjectURL(new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" }));
       const a = document.createElement("a");
-      a.href = url; a.download = "mes-donnees-goat-finance.json";
+      a.href = url; a.download = "mes-donnees-goat.json";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });

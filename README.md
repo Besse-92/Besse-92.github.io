@@ -1,4 +1,4 @@
-# Devenir un GOAT en finance et en comptabilité
+# G.O.A.T, Gestionnaire Of All Time
 
 Site pédagogique en HTML / CSS / JavaScript pur (aucun framework, aucune dépendance, aucun build).
 
@@ -76,8 +76,12 @@ La bibliothèque `js/vendor/supabase-2.119.2.js` (licence MIT) est hébergée su
 l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `eval`, ni code dynamique.
 
 ## Contenu
-- Accueil : présentation, recherche dans tout le site (postes, comptes du PCG, écritures, cours de droit et de management),
-  parcours conseillé onglet par onglet, accès direct aux documents.
+- Menu : Cours, Exercices, Jeu, Formules, PCG, Compte. L’onglet Cours regroupe les quatre matières
+  (Comptabilité, Documents financiers, Droit, Management). Dans une matière, les modules sont listés
+  à gauche et chaque module est découpé en onglets (une section ou une écriture à la fois).
+- Accueil : recherche dans tout le site (postes, comptes du PCG, écritures, cours de droit et de
+  management) et accès aux rubriques.
+- Police : Inter en graisse 600 pour tout le texte, 700 pour l’emphase.
 - 11 documents : bilan, compte de résultat, SIG, CAF, bilan fonctionnel, tableau des flux de
   trésorerie, tableau de financement, tableau des immobilisations, projet d’investissement (VAN/TRI),
   tableau d’emprunt (avec simulateur : modalité, montant, taux, durée, périodicité), ratios.
@@ -90,7 +94,7 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
   correction complète calculée automatiquement, affichée avec le bouton CORRECTION.
   Export Excel (.xlsx) : un onglet Énoncé puis un onglet par document sélectionné, avec des trames
   vierges (cases à compléter) ou préremplies (montants de la correction), au choix.
-- Onglet Comptabilité : les bases (actif, passif, charges, produits, débit, crédit, partie double,
+- Matière Comptabilité : les bases (actif, passif, charges, produits, débit, crédit, partie double,
   plan comptable, circuit comptable, exemple complet jusqu’au bilan, principes comptables) et
   8 modules d’écritures courantes (TVA, achats et charges, ventes et produits, immobilisations,
   salaires, capitaux et emprunts, stocks, fin d’exercice). Chaque écriture a son schéma comptable

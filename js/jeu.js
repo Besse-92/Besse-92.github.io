@@ -62,12 +62,12 @@
       <div class="container">
         <header class="page-head">
           <h1>Jeu de gestion</h1>
-          <p>Créez votre entreprise, puis dirigez-la pendant un exercice complet de 52 semaines. Vous fixez les prix, recrutez, investissez, empruntez et gérez la trésorerie. Chaque semaine, un événement exceptionnel survient : dégât des eaux, subvention, contrôle de l’URSSAF, client qui fait faillite… Les écritures comptables sont passées automatiquement et expliquées.</p>
+          <p>Créez votre entreprise et dirigez-la pendant 52 semaines, avec un imprévu chaque semaine.</p>
         </header>
         ${connexionRequise() ? `
           <section class="jeu-reprise">
             <h2>${compte().pret() ? "Connectez-vous pour jouer" : "Chargement de votre session…"}</h2>
-            <p>Le jeu de gestion est réservé aux membres : votre partie est enregistrée dans votre compte et vous la retrouvez sur tous vos appareils. L’inscription est gratuite.</p>
+            <p>Votre partie est enregistrée dans votre compte, sur tous vos appareils. L’inscription est gratuite.</p>
             <div class="x-actions"><a class="btn btn-primary" href="#/compte">Se connecter ou créer un compte</a></div>
           </section>` : partie ? `
           <section class="jeu-reprise">
@@ -80,8 +80,8 @@
             <p class="jeu-note" id="jeu-confirm" aria-live="polite"></p>
           </section>` : `
           <div class="x-actions jeu-demarrer"><a class="btn btn-primary" href="#/jeu/creation">Créer mon entreprise</a></div>`}
-        <section class="cpt-section">
-          <h2>Les règles</h2>
+        <details class="pli">
+          <summary><h2>Les règles</h2></summary>
           <dl class="cpt-dl">
             <dt>Une entreprise unique</dt><dd>Les 52 événements de l’année sont tirés au hasard pour chaque partie, avec des montants différents : deux joueurs ne vivent jamais la même année.</dd>
             <dt>Des choix manuels ou automatiques</dt><dd>Chaque décision peut être laissée en automatique, une par une. Vous pouvez par exemple choisir vous-même le capital, le prix de vente et les recrutements, et laisser le reste se régler seul.</dd>
@@ -89,19 +89,15 @@
             <dt>La liquidation est possible</dt><dd>Si la trésorerie dépasse le découvert autorisé, l’entreprise est en cessation des paiements. Sans redressement dans les six semaines, le tribunal prononce la liquidation judiciaire.</dd>
             <dt>Le tableau de bord</dt><dd>Chiffre d’affaires, EBE, résultat, trésorerie, seuil de rentabilité et ratios de santé financière, comparés aux repères du secteur. Le bilan, le compte de résultat et le journal sont consultables à tout moment.</dd>
           </dl>
-        </section>
-        <section class="cpt-section">
-          <h2>Fonctions débloquées par les cours (${nbOuverts} sur ${Object.keys(D.deblocages).length})</h2>
+        </details>
+        <details class="pli">
+          <summary><h2>Fonctions débloquées par les cours (${nbOuverts} sur ${Object.keys(D.deblocages).length})</h2></summary>
           <p class="cpt-p">Certaines décisions se débloquent quand vous terminez le module de cours correspondant. Tant qu’elles sont verrouillées, le jeu les prend automatiquement.</p>
           <div class="jr-wrap"><table class="cpt-table cours-table jeu-deblocages">
             <thead><tr><th>Fonction</th><th>Module à terminer</th><th>État</th></tr></thead>
             <tbody>${Object.entries(D.deblocages).map(([k, x]) => `<tr><td>${esc(x.nom)}</td><td><a class="link" href="#/${x.module[0]}/${x.module[1]}">${esc(x.titre)}</a></td><td class="${ouvert(k) ? "jeu-bon" : "jeu-gris"}">${ouvert(k) ? "Débloquée" : "Verrouillée"}</td></tr>`).join("")}</tbody>
           </table></div>
-        </section>
-        <section class="cpt-section">
-          <h2>Sauvegarde</h2>
-          <p class="cpt-p">${compte() ? "La partie est enregistrée dans votre compte après chaque action, avec une copie dans ce navigateur : vous la retrouvez sur tous vos appareils." : "La partie est enregistrée dans ce navigateur, sur cet appareil. L’espace utilisateur, en préparation, permettra de la retrouver sur tous vos appareils ; la connexion sera alors nécessaire pour jouer."}</p>
-        </section>
+        </details>
         <div class="footer-space"></div>
       </div>`;
     const btn = document.getElementById("jeu-nouvelle");
@@ -172,7 +168,7 @@
       <div class="container">
         <header class="page-head">
           <h1>Créer votre entreprise</h1>
-          <p>Remplissez les éléments que vous voulez décider vous-même. Pour les autres, laissez la case « Automatique » cochée : le jeu propose une valeur cohérente avec le reste du projet, et elle se met à jour quand vous modifiez un autre champ.</p>
+          <p>Laissez « Automatique » coché pour ce que vous ne voulez pas décider.</p>
         </header>
         <div class="x-actions">
           <button type="button" class="btn" id="cr-auto">Tout en automatique</button>
