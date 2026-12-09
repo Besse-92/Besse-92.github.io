@@ -271,14 +271,15 @@ body.panel-full { overflow: hidden; }
 
 /* ---------- Exercices ---------- */
 .x-choice { margin: 28px 0 0; padding: 0; border: 0; }
-.x-choice legend { font-size: 18px; font-weight: 700; padding: 0 0 10px; }
-.x-checks {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 32px;
-  border-top: 1px solid var(--line-strong);
+.x-select { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.x-select span { font-size: 18px; font-weight: 700; }
+.x-select select {
+  min-width: min(100%, 360px); padding: 9px 12px; font-size: 17px; color: var(--text); cursor: pointer;
+  background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px;
 }
-.x-checks label { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--text-2); }
-.x-checks label:hover { color: var(--text); }
-.x-checks input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.x-select select:hover, .x-select select:focus { border-color: var(--text); outline: none; }
+.x-choice .x-radios { margin-top: 14px; }
+.x-choice legend { font-size: 18px; font-weight: 700; padding: 0 0 10px; }
 .x-export { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
 .x-export-title { margin: 0; font-size: 18px; font-weight: 700; }
 .x-export-help { margin: 6px 0 12px; color: var(--text-2); font-size: 16px; max-width: 70ch; }

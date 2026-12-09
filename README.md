@@ -77,7 +77,7 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
 
 ## Contenu
 - Menu : Cours, Exercices, Jeu, Formules, PCG, Compte. L’onglet Cours regroupe les quatre matières
-  (Comptabilité, Documents financiers, Droit, Management). Dans une matière, les modules sont listés
+  (Comptabilité, Finance d’entreprise, Droit, Management). Dans une matière, les modules sont listés
   à gauche et chaque module est découpé en onglets (une section ou une écriture à la fois).
 - Accueil : recherche dans tout le site (postes, comptes du PCG, écritures, cours de droit et de
   management) et accès aux rubriques.
@@ -90,10 +90,11 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
   corrigées dès la réponse, avec explication, meilleur score enregistré, et cas pratiques dont les
   corrigés s’affichent avec le bouton CORRECTION. Finance et comptabilité : les mêmes séries sur
   les écritures et l’analyse financière, plus les énoncés sur les documents décrits ci-dessous.
-- Énoncés sur les documents : 10 énoncés (10 entreprises), questions adaptées aux documents choisis,
-  correction complète calculée automatiquement, affichée avec le bouton CORRECTION.
-  Export Excel (.xlsx) : un onglet Énoncé puis un onglet par document sélectionné, avec des trames
-  vierges (cases à compléter) ou préremplies (montants de la correction), au choix.
+- Exercices chiffrés sur les documents (10 entreprises) : « Exercice par document », où l’on choisit
+  le document dans une liste déroulante, et « Exercice de synthèse », qui porte sur tous les
+  documents d’une même entreprise. Correction calculée automatiquement, affichée avec le bouton
+  CORRECTION ; le bouton « Autre entreprise » change d’énoncé. Export Excel (.xlsx) : un onglet
+  Énoncé puis un onglet par document, avec des trames vierges ou préremplies, au choix.
 - Matière Comptabilité : les bases (actif, passif, charges, produits, débit, crédit, partie double,
   plan comptable, circuit comptable, exemple complet jusqu’au bilan, principes comptables) et
   8 modules d’écritures courantes (TVA, achats et charges, ventes et produits, immobilisations,

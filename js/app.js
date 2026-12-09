@@ -123,7 +123,7 @@
       <div class="container lat-page">
         ${navMatieres("documents")}
         <section class="intro intro-matiere">
-          <h1>Documents financiers</h1>
+          <h1>Finance d’entreprise</h1>
           <div class="search" role="search">
             <input id="home-search" type="search" autocomplete="off" placeholder="Rechercher un poste, par exemple « excédent brut d’exploitation » ou « BFR »" aria-label="Rechercher un poste">
             <ul class="search-results" id="home-results" role="listbox"></ul>
@@ -156,7 +156,7 @@
   const NOM_COMPLET = "Gestionnaire Of All Time";
   const MATIERES = [
     { id: "comptabilite", titre: "Comptabilité", href: "#/comptabilite" },
-    { id: "documents", titre: "Documents financiers", href: "#/documents" },
+    { id: "documents", titre: "Finance d’entreprise", href: "#/documents" },
     { id: "droit", titre: "Droit", href: "#/droit" },
     { id: "management", titre: "Management", href: "#/management" }
   ];
@@ -164,7 +164,7 @@
   function renderAccueil() {
     currentDoc = null;
     const parcours = [
-      ["#/cours", "Cours", "Comptabilité, documents financiers, droit et management."],
+      ["#/cours", "Cours", "Comptabilité, finance d’entreprise, droit et management."],
       ["#/exercices", "Exercices", "Questions corrigées, cas pratiques et énoncés à exporter vers Excel."],
       ["#/jeu", "Jeu de gestion", "Créez votre entreprise et dirigez-la pendant un an."],
       ["#/formules", "Formules", `Les ${FORMULES_ALL.length} formules de la finance d’entreprise, classées par thème.`],
@@ -1222,7 +1222,7 @@
      ====================================================================== */
   function resumeMatiere(id) {
     if (id === "comptabilite") return `Les bases, puis ${COMPTA.reduce((s, m) => s + (m.ecritures || []).length, 0)} écritures courantes avec leur schéma et un exemple chiffré.`;
-    if (id === "documents") return `${DOCS.length} documents, du bilan au tableau de financement, expliqués poste par poste.`;
+    if (id === "documents") return `Les ${DOCS.length} documents financiers, du bilan au tableau de financement, expliqués poste par poste.`;
     if (id === "droit") return `Droit des sociétés et droit du travail, en ${coursModules("droit").length} modules.`;
     if (id === "management") return `Les grandes théories puis le management au quotidien, en ${coursModules("management").length} modules.`;
     return "";
@@ -1252,7 +1252,7 @@
   const EX = window.EXERCICES;
   let exIndex = 0;
   let exMode = "vierge";
-  const exDocs = new Set(DOCS.map((d) => d.id));
+  let exDoc = DOCS[0].id;
 
   /* Exercices par thème : séries de QCM corrigés et cas pratiques */
   const THEMES = window.EXERCICES_THEMES || {};
@@ -1266,7 +1266,7 @@
           ${Object.entries(THEMES).map(([k, x]) => `<a href="#/exercices/${k}" class="${k === theme ? "is-active" : ""}">${esc(x.titre)}</a>`).join("")}
         </nav>
         <nav class="doc-nav cpt-nav cours-nav" aria-label="Séries : ${esc(t ? t.titre : "")}">
-          ${theme === "finance" ? `<a href="#/exercices/finance" class="${!serieId ? "is-active" : ""}">Énoncés sur les documents</a>` : ""}
+          ${theme === "finance" ? `<a href="#/exercices/finance/document" class="${serieId === "document" ? "is-active" : ""}">Exercice par document</a><a href="#/exercices/finance/synthese" class="${serieId === "synthese" ? "is-active" : ""}">Exercice de synthèse</a>` : ""}
           ${t ? t.series.map((x) => `<a href="#/exercices/${theme}/${x.id}" class="${x.id === serieId ? "is-active" : ""}">${esc(x.titre)}</a>`).join("") : ""}
         </nav>`;
   }
@@ -1355,39 +1355,37 @@
     window.scrollTo(0, 0);
   }
 
-  function renderExercices(theme, serieId) {
+  // Énoncés chiffrés : un document choisi dans la liste, ou tous les documents (synthèse)
+  function renderExercices(theme, serieId, docId) {
     currentDoc = null;
     if (!THEMES[theme]) theme = "finance";
     const serie = THEMES[theme].series.find((x) => x.id === serieId) || (theme !== "finance" ? THEMES[theme].series[0] : null);
     if (serie) { renderSerie(theme, serie); return serie.titre; }
+    const synthese = serieId === "synthese";
+    if (!synthese) {
+      serieId = "document";
+      if (docById(docId)) exDoc = docId;
+    }
+    const docs = synthese ? DOCS.map((d) => d.id) : [exDoc];
     app.innerHTML = `
       <div class="container">
-        ${navExercices("finance", null)}
-        <p class="cpt-p ex-intro">Cochez les documents à travailler. Le bouton CORRECTION, en bas à droite, affiche la solution.</p>
-
-        <fieldset class="x-choice">
-          <legend>Documents à travailler</legend>
-          <div class="x-checks">
-            ${DOCS.map((d) => `<label><input type="checkbox" value="${d.id}" ${exDocs.has(d.id) ? "checked" : ""}> ${esc(d.titre)}</label>`).join("")}
-          </div>
+        ${navExercices("finance", serieId)}
+        <div class="x-choice">
+          ${synthese
+            ? `<p class="cpt-p ex-intro">Tous les documents d’une même entreprise, du bilan au tableau de financement.</p>`
+            : `<label class="x-select"><span>Document</span>
+                <select id="x-doc">${DOCS.map((d) => `<option value="${d.id}" ${d.id === exDoc ? "selected" : ""}>${esc(d.titre)}</option>`).join("")}</select>
+              </label>`}
           <div class="x-actions">
-            <button type="button" class="btn" id="x-all">Tout sélectionner</button>
-            <button type="button" class="btn" id="x-none">Tout désélectionner</button>
-            <button type="button" class="btn btn-primary" id="x-reset">Réinitialiser l’exercice</button>
+            <button type="button" class="btn" id="x-reset">Autre entreprise</button>
+            <button type="button" class="btn" id="x-export">Exporter vers Excel</button>
           </div>
-          <div class="x-export">
-            <p class="x-export-title">Export Excel</p>
-            <p class="x-export-help">Un onglet pour l’énoncé, puis un onglet par document coché.</p>
-            <div class="x-radios" role="radiogroup" aria-label="Forme des trames">
-              <label><input type="radio" name="x-mode" value="vierge" ${exMode === "vierge" ? "checked" : ""}> Trames vierges : les montants sont des cases à compléter</label>
-              <label><input type="radio" name="x-mode" value="prerempli" ${exMode === "prerempli" ? "checked" : ""}> Trames préremplies : les montants de la correction sont déjà saisis</label>
-            </div>
-            <div class="x-actions">
-              <button type="button" class="btn" id="x-export">Exporter vers Excel</button>
-            </div>
+          <div class="x-radios" role="radiogroup" aria-label="Forme des trames Excel">
+            <label><input type="radio" name="x-mode" value="vierge" ${exMode === "vierge" ? "checked" : ""}> Trames vierges, montants à compléter</label>
+            <label><input type="radio" name="x-mode" value="prerempli" ${exMode === "prerempli" ? "checked" : ""}> Trames préremplies avec la correction</label>
           </div>
           <p class="x-export-note" id="x-export-note" aria-live="polite"></p>
-        </fieldset>
+        </div>
 
         <article id="x-enonce" class="x-enonce"></article>
         <section id="x-correction" class="x-correction"></section>
@@ -1395,36 +1393,20 @@
       </div>`;
 
     const draw = () => {
-      const docs = [...exDocs];
-      const enonce = document.getElementById("x-enonce");
-      const corr = document.getElementById("x-correction");
-      if (!docs.length) {
-        enonce.innerHTML = `<p class="no-result">Sélectionnez au moins un document pour obtenir un énoncé.</p>`;
-        corr.innerHTML = "";
-        return;
-      }
       const sc = EX[exIndex];
-      enonce.innerHTML = window.ExerciceEngine.enonce(sc, docs, exIndex + 1, EX.length);
-      corr.innerHTML = `<h2>Correction</h2>` + window.ExerciceEngine.correction(window.ExerciceEngine.compute(sc), docs);
+      document.getElementById("x-enonce").innerHTML = window.ExerciceEngine.enonce(sc, docs, exIndex + 1, EX.length);
+      document.getElementById("x-correction").innerHTML = `<h2>Correction</h2>` + window.ExerciceEngine.correction(window.ExerciceEngine.compute(sc), docs);
     };
 
-    app.querySelectorAll(".x-checks input").forEach((cb) => cb.addEventListener("change", () => {
-      cb.checked ? exDocs.add(cb.value) : exDocs.delete(cb.value);
-      draw();
-    }));
-    const setAll = (on) => {
-      app.querySelectorAll(".x-checks input").forEach((cb) => { cb.checked = on; on ? exDocs.add(cb.value) : exDocs.delete(cb.value); });
-      draw();
-    };
-    document.getElementById("x-all").addEventListener("click", () => setAll(true));
-    document.getElementById("x-none").addEventListener("click", () => setAll(false));
+    const choix = document.getElementById("x-doc");
+    if (choix) choix.addEventListener("change", () => {
+      showCorrection = false;
+      location.hash = `#/exercices/finance/document/${choix.value}`;
+    });
     app.querySelectorAll('input[name="x-mode"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) exMode = r.value; }));
     document.getElementById("x-export").addEventListener("click", () => {
-      const note = document.getElementById("x-export-note");
-      if (!exDocs.size) { note.textContent = "Sélectionnez au moins un document avant d’exporter."; return; }
-      const nom = window.ExerciceEngine.exportExcel(EX[exIndex], [...exDocs], exIndex + 1, EX.length, exMode);
-      const n = exDocs.size;
-      note.textContent = `Fichier téléchargé : ${nom}. Il contient l’onglet Énoncé et ${n} onglet${n > 1 ? "s" : ""} de trame${n > 1 ? "s" : ""} ${exMode === "vierge" ? "à compléter" : "préremplie" + (n > 1 ? "s" : "")}.`;
+      const nom = window.ExerciceEngine.exportExcel(EX[exIndex], docs, exIndex + 1, EX.length, exMode);
+      document.getElementById("x-export-note").textContent = `Fichier téléchargé : ${nom}.`;
     });
     document.getElementById("x-reset").addEventListener("click", () => {
       document.getElementById("x-export-note").textContent = "";
@@ -1438,7 +1420,7 @@
     draw();
     centrerNavActives();
     window.scrollTo(0, 0);
-    return "Énoncés sur les documents";
+    return synthese ? "Exercice de synthèse" : "Exercice : " + docById(exDoc).titre;
   }
 
   /* ======================================================================
@@ -1469,7 +1451,7 @@
       document.title = (x ? (x.classe ? "Classe " : "") + x.n + " " + x.nom + " | " : "") + "Plan comptable général";
     } else if (parts[0] === "exercices") {
       section = "exercices";
-      document.title = renderExercices(parts[1], parts[2]) + " | Exercices";
+      document.title = renderExercices(parts[1], parts[2], parts[3]) + " | Exercices";
     } else if (parts[0] === "jeu" && window.Jeu) {
       section = "jeu";
       currentDoc = null;
@@ -1486,7 +1468,7 @@
     } else if (parts[0] === "documents") {
       currentDoc = null;
       renderDocuments();
-      document.title = "Documents financiers | " + TITRE_SITE;
+      document.title = "Finance d’entreprise | " + TITRE_SITE;
     } else {
       section = "accueil";
       renderAccueil();
