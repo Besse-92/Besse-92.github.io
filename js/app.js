@@ -148,14 +148,6 @@
               <a class="btn" href="#/jeu">Jouer</a>
             </div>
           </div>
-          <figure class="hero-figure" aria-label="Les deux égalités fondamentales de la comptabilité">
-            <div class="equation">
-              <span class="c-actif">Actif</span><span class="eq-op">=</span><span class="c-cp">Capitaux propres</span><span class="eq-op">+</span><span class="c-dettes">Dettes</span>
-            </div>
-            <div class="equation">
-              <span>Résultat</span><span class="eq-op">=</span><span class="c-produit">Produits</span><span class="eq-op">−</span><span class="c-charge">Charges</span>
-            </div>
-          </figure>
         </section>
 
         <section class="container accueil-section" aria-label="Rubriques du site">
