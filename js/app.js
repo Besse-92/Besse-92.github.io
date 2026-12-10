@@ -1166,7 +1166,7 @@
     app.innerHTML = pageLaterale({
       avant: navMatieres("comptabilite"),
       groupes: [
-        { titre: "Les bases", items: COMPTA.filter((x) => x.sections) },
+        { titre: "Les principes", items: COMPTA.filter((x) => x.sections) },
         { titre: "Les écritures", items: COMPTA.filter((x) => !x.sections) }
       ].map((g) => ({ titre: g.titre, items: g.items.map((x) => ({ href: `#/comptabilite/${x.id}`, titre: x.titre, actif: x.id === m.id })) })),
       titre: m.titre,
