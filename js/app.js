@@ -1097,15 +1097,17 @@
           <nav class="lat-side" aria-label="Sommaire">
             ${groupes.map((g) => `
               <div class="lat-groupe">
-                ${g.titre ? `<p class="lat-groupe-titre">${esc(g.titre)}</p>` : ""}
+                ${g.titre ? `<a class="lat-groupe-titre" href="${g.items[0].href}">${esc(g.titre)}</a>` : ""}
                 <ul>${g.items.map((i) => `<li><a href="${i.href}" class="${i.actif ? "is-active" : ""}"${i.actif ? ' aria-current="page"' : ""}>${esc(i.titre)}</a></li>`).join("")}</ul>
               </div>`).join("")}
           </nav>
           <div class="lat-mobile">
             <label for="lat-module">Sommaire</label>
             <select id="lat-module">${groupes.map((g) => {
-              const opts = g.items.map((i) => `<option value="${i.href}" ${i.actif ? "selected" : ""}>${esc(i.titre)}</option>`).join("");
-              return g.titre ? `<optgroup label="${esc(g.titre)}">${opts}</optgroup>` : opts;
+              // Le titre du groupe est une option qu'on peut choisir : elle ouvre le premier module du groupe
+              const retrait = g.titre ? "\u2003" : "";
+              const opts = g.items.map((i) => `<option value="${i.href}" ${i.actif ? "selected" : ""}>${retrait}${esc(i.titre)}</option>`).join("");
+              return g.titre ? `<option value="${g.items[0].href}">${esc(g.titre)}</option>${opts}` : opts;
             }).join("")}</select>
           </div>
           <article class="lat-contenu">
