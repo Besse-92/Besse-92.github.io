@@ -102,9 +102,9 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
   une série sur l’analyse financière, plus les énoncés sur les documents décrits ci-dessous.
 - Contrôle de gestion : un cours (comptabilité de gestion, coûts complets, centres d’analyse,
   méthode ABC) et trois exercices chiffrés par méthode (`js/data/controle-exercices.js`), dont la
-  correction est calculée par `js/controle.js`. Export Excel au choix : trames guidées (un onglet
-  par tableau, avec son nom et ses lignes, cases bleues à compléter), mode examen (l’énoncé et une
-  feuille de copie vierge) ou corrigé complet.
+  correction est calculée par `js/controle.js`. Export Excel au choix : trames guidées (tous les
+  tableaux sur une feuille, à la suite, séparés par 5 lignes, avec leur nom et leurs lignes, cases
+  bleues à compléter), mode examen (l’énoncé et une feuille de copie vierge) ou corrigé complet.
 - Exercices chiffrés sur les documents (10 entreprises) : « Exercice par document », où l’on choisit
   le document dans une liste déroulante, et « Exercice de synthèse », qui porte sur tous les
   documents d’une même entreprise. Correction calculée automatiquement, affichée avec le bouton

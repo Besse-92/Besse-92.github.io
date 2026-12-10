@@ -430,13 +430,16 @@
     if (mode === "examen") {
       feuilles.push({ nom: nomFeuille("Copie", pris), largeurs: [46, 18, 18, 18, 18, 18, 18, 18, 18], lignes: [[{ v: typo(`Copie : ${m.titre}, exercice ${n}`), s: "titre" }]] });
     } else {
-      r.correction.forEach((t) => {
-        feuilles.push({ nom: nomFeuille(t.titre, pris), largeurs: [42, ...t.cols.slice(1).map((c) => Math.max(16, Math.min(30, c.length + 2)))],
-          lignes: [
-            ...(mode === "guide" ? [[{ v: "Complétez les cases bleues.", s: "note" }], []] : []),
-            ...lignesTableau(t, mode)
-          ] });
+      // Tous les tableaux sur une seule feuille, à la suite, séparés par 5 lignes vides
+      const lignes = [[{ v: typo(`${mode === "guide" ? "Trames" : "Corrigé"} : ${m.titre}, exercice ${n}`), s: "titre" }]];
+      if (mode === "guide") lignes.push([{ v: "Complétez les cases bleues.", s: "note" }]);
+      lignes.push([]);
+      r.correction.forEach((t, i) => {
+        if (i > 0) for (let k = 0; k < 5; k++) lignes.push([]);
+        lignesTableau(t, mode).slice(0, -1).forEach((l) => lignes.push(l));
       });
+      const nbCol = Math.max(...r.correction.map((t) => t.cols.length));
+      feuilles.push({ nom: nomFeuille(mode === "guide" ? "Trames" : "Corrigé", pris), largeurs: [46, ...Array(nbCol - 1).fill(20)], lignes });
     }
     const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const nom = `controle-${id}-exercice-${n}-${slug(ex.entreprise)}-${{ guide: "trames-guidees", examen: "mode-examen", corrige: "corrige" }[mode]}.xlsx`;
