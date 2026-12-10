@@ -281,7 +281,7 @@ body.panel-full { overflow: hidden; }
 /* ---------- Exercices ---------- */
 .x-choice { margin: 28px 0 0; padding: 0; border: 0; }
 .x-select { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.x-select span { font-size: 18px; font-weight: 700; }
+.x-select span { font-size: 18px; font-weight: 700; color: var(--partie); }
 .x-select select {
   min-width: min(100%, 360px); padding: 9px 12px; font-size: 17px; color: var(--text); cursor: pointer;
   background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px;
