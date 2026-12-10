@@ -828,10 +828,16 @@ a.btn { display: inline-block; text-decoration: none; }
 .lat-recherche { margin-top: 20px; max-width: 560px; }
 .lat-grille { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; margin-top: 36px; }
 .lat-side { align-self: start; }
-.lat-mobile { display: none; }
-.lat-groupe + .lat-groupe { margin-top: 22px; }
-.lat-side .lat-groupe-titre { display: block; padding-top: 0; background: none; font-size: 15px; font-weight: 700; color: var(--text-2); padding: 0 12px 8px; text-decoration: none; }
-.lat-side .lat-groupe-titre:hover { color: var(--text); text-decoration: underline; }
+.lat-groupe + .lat-groupe { margin-top: 6px; }
+.lat-side .lat-groupe-titre {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 6px;
+  font-size: 15px; font-weight: 700; color: var(--text-2); cursor: pointer; list-style: none; user-select: none;
+}
+.lat-side .lat-groupe-titre::-webkit-details-marker { display: none; }
+.lat-side .lat-groupe-titre:hover { color: var(--text); background: var(--bg-hover); }
+.lat-signe::after { content: "+"; font-size: 18px; line-height: 1; color: var(--muted); }
+details[open] > .lat-groupe-titre .lat-signe::after { content: "\2212"; }
+details.lat-groupe > ul { margin: 2px 0 10px; }
 .lat-side ul { list-style: none; margin: 0; padding: 0; }
 .lat-side a {
   display: block; padding: 7px 12px; border-radius: 6px; font-size: 16px; line-height: 1.35;
@@ -846,11 +852,11 @@ a.btn { display: inline-block; text-decoration: none; }
 /* Parties du module : une liste déroulante */
 .lat-partie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .lat-partie label { font-size: 16px; color: var(--muted); }
-.lat-partie select, .lat-mobile select {
+.lat-partie select {
   flex: 0 1 460px; min-width: 0; max-width: 100%; padding: 10px 12px; font-size: 17px; color: var(--text); cursor: pointer;
   background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px;
 }
-.lat-partie select:hover, .lat-partie select:focus, .lat-mobile select:hover, .lat-mobile select:focus { border-color: var(--text); outline: none; }
+.lat-partie select:hover, .lat-partie select:focus { border-color: var(--text); outline: none; }
 .doc-postes .formula { display: block; margin-top: 10px; }
 .lat-corps { margin-top: 28px; }
 .lat-corps > .cpt-section:first-child, .lat-corps > .cpt-ecriture:first-child { margin-top: 0; padding-top: 0; }
@@ -860,10 +866,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .intro-matiere { padding-top: 40px; }
 @media (max-width: 860px) {
   .lat-grille { display: block; margin-top: 0; }
-  .lat-side { display: none; }
-  .lat-mobile { display: flex; align-items: center; gap: 8px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
-  .lat-mobile label { color: var(--muted); }
-  .lat-mobile select { flex: 1; min-width: 0; }
+  .lat-side { padding: 8px 0 16px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
   .lat-h1 { font-size: 28px; }
   .matieres { gap: 22px; }
   .matieres a { font-size: 16px; }

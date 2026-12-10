@@ -665,8 +665,6 @@
       fRecherche = "";
       if (a.getAttribute("href") === location.hash) { input.value = ""; update(); }
     }));
-    const sommaire = document.getElementById("lat-module");
-    if (sommaire) sommaire.addEventListener("change", () => { fRecherche = ""; });
     update();
     apresRendu();
     return cat;
@@ -1089,27 +1087,25 @@
   }
 
   // groupes : [{ titre, items: [{ href, titre, actif }] }] ; onglets : [{ href, titre, actif }]
+  // Groupes de la liste de gauche ouverts par l'utilisateur : ils le restent d'une page à l'autre
+  const groupesOuverts = new Set();
   function pageLaterale({ classe = "", avant = "", groupes, titre, chapeau = "", onglets = [], contenu, pied = "", note = "", apres = "" }) {
     return `
       <div class="container lat-page ${classe}">
         ${avant}
         <div class="lat-grille">
           <nav class="lat-side" aria-label="Sommaire">
-            ${groupes.map((g) => `
-              <div class="lat-groupe">
-                ${g.titre ? `<a class="lat-groupe-titre" href="${g.items[0].href}">${esc(g.titre)}</a>` : ""}
-                <ul>${g.items.map((i) => `<li><a href="${i.href}" class="${i.actif ? "is-active" : ""}"${i.actif ? ' aria-current="page"' : ""}>${esc(i.titre)}</a></li>`).join("")}</ul>
-              </div>`).join("")}
+            ${groupes.map((g) => {
+              const liste = `<ul>${g.items.map((i) => `<li><a href="${i.href}" class="${i.actif ? "is-active" : ""}"${i.actif ? ' aria-current="page"' : ""}>${esc(i.titre)}</a></li>`).join("")}</ul>`;
+              if (!g.titre) return `<div class="lat-groupe">${liste}</div>`;
+              // Chaque groupe est une liste déroulante : le titre l'ouvre ou la ferme, sans changer de page
+              const ouvert = g.items.some((i) => i.actif) || groupesOuverts.has(g.titre);
+              return `<details class="lat-groupe" data-groupe="${esc(g.titre)}"${ouvert ? " open" : ""}>
+                <summary class="lat-groupe-titre"><span>${esc(g.titre)}</span><span class="lat-signe" aria-hidden="true"></span></summary>
+                ${liste}
+              </details>`;
+            }).join("")}
           </nav>
-          <div class="lat-mobile">
-            <label for="lat-module">Sommaire</label>
-            <select id="lat-module">${groupes.map((g) => {
-              // Le titre du groupe est une option qu'on peut choisir : elle ouvre le premier module du groupe
-              const retrait = g.titre ? "\u2003" : "";
-              const opts = g.items.map((i) => `<option value="${i.href}" ${i.actif ? "selected" : ""}>${retrait}${esc(i.titre)}</option>`).join("");
-              return g.titre ? `<option value="${g.items[0].href}">${esc(g.titre)}</option>${opts}` : opts;
-            }).join("")}</select>
-          </div>
           <article class="lat-contenu">
             <h1 class="lat-h1">${esc(titre)}</h1>
             ${chapeau}
@@ -1140,8 +1136,9 @@
     brancherProgression();
     const choix = document.getElementById("lat-partie");
     if (choix) choix.addEventListener("change", () => { location.hash = choix.value; });
-    const sommaire = document.getElementById("lat-module");
-    if (sommaire) sommaire.addEventListener("change", () => { location.hash = sommaire.value; });
+    app.querySelectorAll("details.lat-groupe").forEach((d) => d.addEventListener("toggle", () => {
+      if (d.open) groupesOuverts.add(d.dataset.groupe); else groupesOuverts.delete(d.dataset.groupe);
+    }));
     app.querySelectorAll(".matieres .is-active").forEach((a) => {
       const nav = a.parentElement;
       if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
