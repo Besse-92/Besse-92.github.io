@@ -227,5 +227,33 @@
   });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !panel.hidden) ouvrir(false); });
 
+  // Sur l'accueil, au bout de 5 secondes, le robot se manifeste
+  const bulle = document.createElement("button");
+  bulle.type = "button";
+  bulle.className = "bot-bulle";
+  bulle.hidden = true;
+  bulle.textContent = "Si tu as besoin d’aide, je suis là";
+  document.body.append(bulle);
+  let minuteur = null;
+  function cacherBulle() {
+    bulle.hidden = true;
+    avatar.classList.remove("bot-coucou");
+  }
+  function surAccueil() { return location.hash === "" || location.hash === "#" || location.hash === "#/"; }
+  function programmer() {
+    clearTimeout(minuteur);
+    cacherBulle();
+    if (!surAccueil()) return;
+    minuteur = setTimeout(() => {
+      if (!surAccueil() || !panel.hidden) return;
+      bulle.hidden = false;
+      avatar.classList.add("bot-coucou");
+    }, 5000);
+  }
+  bulle.addEventListener("click", () => { cacherBulle(); ouvrir(true); });
+  avatar.addEventListener("click", cacherBulle);
+  window.addEventListener("hashchange", programmer);
+  programmer();
+
   window.Assistant = { chercher: (q) => chercher(q).map((r) => ({ titre: r.e.titre, href: r.e.href, type: r.e.type, score: r.s })) };
 })();

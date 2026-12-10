@@ -665,6 +665,8 @@
       fRecherche = "";
       if (a.getAttribute("href") === location.hash) { input.value = ""; update(); }
     }));
+    const sommaire = document.getElementById("lat-module");
+    if (sommaire) sommaire.addEventListener("change", () => { fRecherche = ""; });
     update();
     apresRendu();
     return cat;
@@ -1099,6 +1101,13 @@
                 <ul>${g.items.map((i) => `<li><a href="${i.href}" class="${i.actif ? "is-active" : ""}"${i.actif ? ' aria-current="page"' : ""}>${esc(i.titre)}</a></li>`).join("")}</ul>
               </div>`).join("")}
           </nav>
+          <div class="lat-mobile">
+            <label for="lat-module">Sommaire</label>
+            <select id="lat-module">${groupes.map((g) => {
+              const opts = g.items.map((i) => `<option value="${i.href}" ${i.actif ? "selected" : ""}>${esc(i.titre)}</option>`).join("");
+              return g.titre ? `<optgroup label="${esc(g.titre)}">${opts}</optgroup>` : opts;
+            }).join("")}</select>
+          </div>
           <article class="lat-contenu">
             <h1 class="lat-h1">${esc(titre)}</h1>
             ${chapeau}
@@ -1129,6 +1138,8 @@
     brancherProgression();
     const choix = document.getElementById("lat-partie");
     if (choix) choix.addEventListener("change", () => { location.hash = choix.value; });
+    const sommaire = document.getElementById("lat-module");
+    if (sommaire) sommaire.addEventListener("change", () => { location.hash = sommaire.value; });
     app.querySelectorAll(".matieres .is-active").forEach((a) => {
       const nav = a.parentElement;
       if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;

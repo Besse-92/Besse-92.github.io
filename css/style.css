@@ -827,10 +827,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .lat-page { max-width: 1240px; }
 .lat-recherche { margin-top: 20px; max-width: 560px; }
 .lat-grille { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; margin-top: 36px; }
-.lat-side {
-  position: sticky; top: calc(var(--topbar-h) + 24px); align-self: start;
-  max-height: calc(100vh - 300px); overflow-y: auto; scrollbar-width: thin;
-}
+.lat-side { align-self: start; }
+.lat-mobile { display: none; }
 .lat-groupe + .lat-groupe { margin-top: 22px; }
 .lat-groupe-titre { font-size: 15px; color: var(--muted); padding: 0 12px 8px; }
 .lat-side ul { list-style: none; margin: 0; padding: 0; }
@@ -847,11 +845,11 @@ a.btn { display: inline-block; text-decoration: none; }
 /* Parties du module : une liste déroulante */
 .lat-partie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .lat-partie label { font-size: 16px; color: var(--muted); }
-.lat-partie select {
+.lat-partie select, .lat-mobile select {
   flex: 0 1 460px; min-width: 0; max-width: 100%; padding: 10px 12px; font-size: 17px; color: var(--text); cursor: pointer;
   background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px;
 }
-.lat-partie select:hover, .lat-partie select:focus { border-color: var(--text); outline: none; }
+.lat-partie select:hover, .lat-partie select:focus, .lat-mobile select:hover, .lat-mobile select:focus { border-color: var(--text); outline: none; }
 .doc-postes .formula { display: block; margin-top: 10px; }
 .lat-corps { margin-top: 28px; }
 .lat-corps > .cpt-section:first-child, .lat-corps > .cpt-ecriture:first-child { margin-top: 0; padding-top: 0; }
@@ -861,15 +859,10 @@ a.btn { display: inline-block; text-decoration: none; }
 .intro-matiere { padding-top: 40px; }
 @media (max-width: 860px) {
   .lat-grille { display: block; margin-top: 0; }
-  .lat-side {
-    position: static; display: flex; gap: 4px; max-height: none; overflow-x: auto; overflow-y: hidden;
-    padding: 12px 0; border-bottom: 1px solid var(--line); scrollbar-width: none; margin-bottom: 28px;
-  }
-  .lat-side::-webkit-scrollbar { display: none; }
-  .lat-groupe, .lat-side ul { display: contents; }
-  .lat-groupe-titre { display: none; }
-  .lat-side li { flex: none; }
-  .lat-side a { white-space: nowrap; font-size: 15px; }
+  .lat-side { display: none; }
+  .lat-mobile { display: flex; align-items: center; gap: 8px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .lat-mobile label { color: var(--muted); }
+  .lat-mobile select { flex: 1; min-width: 0; }
   .lat-h1 { font-size: 28px; }
   .matieres { gap: 22px; }
   .matieres a { font-size: 16px; }
@@ -949,6 +942,23 @@ a.btn { display: inline-block; text-decoration: none; }
   .bot-avatar { left: 10px; bottom: 10px; width: 60px; height: 60px; }
   .bot-panel { left: 8px; right: 8px; bottom: 78px; width: auto; max-width: none; height: calc(100vh - var(--topbar-h) - 96px); }
 }
+.bot-bulle {
+  position: fixed; left: 100px; bottom: 58px; z-index: 46; max-width: calc(100vw - 116px);
+  padding: 10px 14px; font: inherit; font-size: 15.5px; color: var(--bg); text-align: left; cursor: pointer;
+  background: var(--text); border: 0; border-radius: 12px 12px 12px 2px;
+}
+.bot-bulle[hidden] { display: none; }
+.bot-avatar.bot-coucou img { animation: bot-coucou 1.2s ease-in-out 2; }
+@keyframes bot-coucou {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(-10px) rotate(-8deg); }
+  40% { transform: translateY(0) rotate(6deg); }
+  60% { transform: translateY(-6px) rotate(-4deg); }
+  80% { transform: translateY(0) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) { .bot-avatar.bot-coucou img { animation: none; } }
+@media (max-width: 600px) { .bot-bulle { left: 78px; bottom: 40px; max-width: calc(100vw - 94px); } }
+body.bot-ouvert .bot-bulle { display: none; }
 /* Une fiche ouverte en plein écran passe devant le robot */
 @media (max-width: 900px) { body.panel-ouvert .bot-avatar, body.panel-ouvert .bot-panel { display: none; } }
 body.panel-full .bot-avatar { display: none; }
