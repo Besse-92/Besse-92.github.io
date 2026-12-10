@@ -288,32 +288,55 @@
   // Un document est en couleur si l'un de ses titres de colonne ou de section a une nature
   const docEnCouleur = (doc) => (doc.colonnes || []).some((c) => (c.titre && window.Couleurs.titre(c.titre)) || c.sections.some((x) => x.titre && window.Couleurs.titre(x.titre, "actif")));
 
-  function renderDoc(docId, posteId) {
+  /* Finance d'entreprise : chaque document est un module en trois parties.
+     #/doc/<id>            Présentation
+     #/doc/<id>/document   Le document (tableau cliquable) ; #/doc/<id>/<poste> l'ouvre sur la fiche du poste
+     #/doc/<id>/postes     Les postes du document */
+  const DOC_PARTIES = [["", "Présentation"], ["document", "Le document"], ["postes", "Les postes du document"]];
+  const partieDoc = (x) => (x === "postes" ? 2 : x === "document" || POSTES[x] ? 1 : 0);
+  let currentDocPartie = -1;
+
+  function postesDuDoc(doc) {
+    const ids = [];
+    eachLine(doc, (l) => { if (l.p && POSTES[l.p] && !ids.includes(l.p)) ids.push(l.p); });
+    return ids;
+  }
+
+  function renderDoc(docId, sousPartie) {
     const doc = docById(docId) || DOCS[0];
     docId = doc.id;
+    const k = partieDoc(sousPartie);
+    const posteId = k === 1 && POSTES[sousPartie] ? sousPartie : null;
 
-    if (currentDoc !== docId || !document.getElementById("panel")) {
-      currentDoc = docId;
-      const cols = doc.colonnes || [];
+    if (currentDoc !== docId || currentDocPartie !== k || (k === 1 && !document.getElementById("panel"))) {
+      currentDoc = k === 1 ? docId : null;
+      currentDocPartie = k;
+      const idx = DOCS.indexOf(doc), suivant = DOCS[idx + 1];
       const groupes = [];
       DOCS.forEach((d) => {
         let g = groupes.find((x) => x.titre === d.groupe);
         if (!g) groupes.push((g = { titre: d.groupe, items: [] }));
         g.items.push({ href: `#/doc/${d.id}`, titre: d.titre, actif: d.id === docId });
       });
-      app.innerHTML = pageLaterale({
-        classe: "lat-doc",
-        avant: navMatieres("documents"),
-        groupes,
-        titre: doc.titre,
-        chapeau: `<p class="lat-chapeau">${esc(doc.description)}</p>`,
-        contenu: `<div class="doc-corps">
+      const onglets = DOC_PARTIES.map(([x, t], i) => ({ titre: t, href: `#/doc/${docId}${x ? "/" + x : ""}`, actif: i === k }));
+      let contenu;
+      if (k === 0) {
+        const cols = (doc.colonnes || []).filter((c) => c.titre);
+        contenu = `<section class="cpt-section">
+            <h3 class="cpt-h">Comment il se lit</h3>
+            ${cols.length ? `<dl class="cpt-dl">${cols.map((c) => `<dt>${esc(c.titre)}</dt><dd>${esc(c.sections.map((x) => x.titre).filter(Boolean).join(", "))}.</dd>`).join("")}</dl>`
+              : `<p class="cpt-p">${esc(doc.sousTitre)}.</p>`}
+            ${doc.explications ? explicationsHTML(doc) : ""}
+            <p class="cpt-postes">S’entraîner : <a class="link" href="#/exercices/finance/document/${docId}">exercice sur ce document</a>.</p>
+          </section>`;
+      } else if (k === 1) {
+        const cols = doc.colonnes || [];
+        contenu = `<div class="doc-corps">
             <div class="doc-infos">
               <p class="how">Cliquez sur une ligne pour ouvrir sa fiche.</p>
               ${docEnCouleur(doc) ? window.Couleurs.legende(true) : ""}
               <p class="example-note">Montants de l’exemple : ${esc(ENT.nom)}, ${esc(ENT.exercice)}, en milliers d’euros.${doc.exempleNote ? " " + esc(doc.exempleNote) : ""}</p>
             </div>
-            ${doc.explications ? explicationsHTML(doc) : ""}
             ${doc.simulateur === "emprunt" ? simulateurHTML() : ""}
             ${doc.tableau ? tableauHTML(doc.tableau) : `
               <div class="statement${cols.length > 1 ? " cols-2" : ""}">
@@ -327,22 +350,40 @@
                 }).join("")}
               </div>`}
             ${doc.synthese ? `<div class="synthese">${sectionsHTML(doc.synthese)}</div>` : ""}
-          </div>`,
-        apres: `<aside class="panel" id="panel" aria-live="polite"></aside>`
+          </div>`;
+      } else {
+        contenu = `<section class="cpt-section">
+            <dl class="cpt-dl doc-postes">${postesDuDoc(doc).map((id) => {
+              const x = POSTES[id];
+              return `<dt><a class="link" href="#/doc/${docId}/${id}">${esc(x.nom)}</a></dt>
+                <dd>${esc(x.definition)}${x.formule ? `<span class="formula">${esc(x.formule)}</span>` : ""}</dd>`;
+            }).join("")}</dl>
+          </section>`;
+      }
+      app.innerHTML = pageLaterale({
+        classe: k === 1 ? "lat-doc" : "",
+        avant: navMatieres("documents"),
+        groupes,
+        titre: doc.titre,
+        chapeau: k === 0 ? `<p class="lat-chapeau">${esc(doc.description)}</p>` : "",
+        onglets,
+        contenu,
+        pied: piedModule(onglets, k, "documents", docId, suivant && { href: `#/doc/${suivant.id}`, titre: suivant.titre }),
+        apres: k === 1 ? `<aside class="panel" id="panel" aria-live="polite"></aside>` : ""
       });
 
-      if (doc.simulateur === "emprunt") setupSimulateur();
-      app.querySelector(".doc-corps").addEventListener("click", (e) => {
-        const row = e.target.closest("[data-p]");
-        if (!row) return;
-        const p = row.dataset.p;
-        const selected = (location.hash.split("/")[3] || "") === p;
-        location.hash = selected ? `#/doc/${docId}` : `#/doc/${docId}/${p}`;
-      });
+      if (k === 1) {
+        if (doc.simulateur === "emprunt") setupSimulateur();
+        app.querySelector(".doc-corps").addEventListener("click", (e) => {
+          const row = e.target.closest("[data-p]");
+          if (!row) return;
+          const p = row.dataset.p;
+          location.hash = (location.hash.split("/")[3] || "") === p ? `#/doc/${docId}/document` : `#/doc/${docId}/${p}`;
+        });
+      }
       apresRendu();
     }
-
-    select(doc, POSTES[posteId] ? posteId : null);
+    if (k === 1) select(doc, posteId);
   }
 
   /* ---------- Tableau d'emprunt : explications et simulateur ---------- */
@@ -463,7 +504,7 @@
 
     applyPanelFull(panel, !!posteId);
     if (posteId) {
-      panel.querySelector(".close").addEventListener("click", () => { location.hash = `#/doc/${doc.id}`; });
+      panel.querySelector(".close").addEventListener("click", () => { location.hash = `#/doc/${doc.id}/document`; });
       panel.querySelector(".expand").addEventListener("click", () => { panelFull = !panelFull; applyPanelFull(panel, true); panel.scrollTop = 0; });
       const row = app.querySelector(`.row[data-p="${posteId}"]`);
       if (row && window.innerWidth > 900) {
@@ -950,7 +991,7 @@
   }
 
   // Fonctions partagées avec le jeu de gestion
-  window.Site = { esc, journalHTML, mt, intitule, lienCompte };
+  window.Site = { esc, journalHTML, mt, intitule, lienCompte, posteHref, norm, formules: () => FORMULES_ALL, slugFormule: (c) => slug(c) };
 
   function comptesTHTML(comptes) {
     return `<div class="cpt-t-grid">${comptes.map((t) => {
@@ -1061,9 +1102,10 @@
           <article class="lat-contenu">
             <h1 class="lat-h1">${esc(titre)}</h1>
             ${chapeau}
-            ${onglets.length > 1 ? `<nav class="lat-onglets" aria-label="Parties du module">
-              ${onglets.map((o) => `<a href="${o.href}" class="${o.actif ? "is-active" : ""}"${o.actif ? ' aria-current="page"' : ""}>${esc(o.titre)}</a>`).join("")}
-            </nav>` : ""}
+            ${onglets.length > 1 ? `<div class="lat-partie">
+              <label for="lat-partie">Partie</label>
+              <select id="lat-partie">${onglets.map((o, i) => `<option value="${o.href}" ${o.actif ? "selected" : ""}>${esc(o.titre)}</option>`).join("")}</select>
+            </div>` : ""}
             <div class="lat-corps">${contenu}</div>
             ${pied}
             ${note ? `<p class="lat-note">${esc(note)}</p>` : ""}
@@ -1077,7 +1119,7 @@
   // Bas de page : partie suivante du module, ou fin du module et module suivant
   function piedModule(onglets, k, onglet, id, suivant) {
     if (k < onglets.length - 1) {
-      return `<p class="cpt-suivant">Suite : <a class="link" href="${onglets[k + 1].href}">${esc(onglets[k + 1].titre)}</a></p>`;
+      return `<p class="cpt-suivant">Partie suivante : <a class="link" href="${onglets[k + 1].href}">${esc(onglets[k + 1].titre)}</a></p>`;
     }
     return `${progressionHTML(onglet, id)}
       ${suivant ? `<p class="cpt-suivant">Module suivant : <a class="link" href="${suivant.href}">${esc(suivant.titre)}</a></p>` : ""}`;
@@ -1085,7 +1127,9 @@
 
   function apresRendu() {
     brancherProgression();
-    app.querySelectorAll(".lat-onglets .is-active, .matieres .is-active").forEach((a) => {
+    const choix = document.getElementById("lat-partie");
+    if (choix) choix.addEventListener("change", () => { location.hash = choix.value; });
+    app.querySelectorAll(".matieres .is-active").forEach((a) => {
       const nav = a.parentElement;
       if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
     });
@@ -1121,7 +1165,10 @@
     }
     app.innerHTML = pageLaterale({
       avant: navMatieres("comptabilite"),
-      groupes: [{ titre: "", items: COMPTA.map((x) => ({ href: `#/comptabilite/${x.id}`, titre: x.titre, actif: x.id === m.id })) }],
+      groupes: [
+        { titre: "Les bases", items: COMPTA.filter((x) => x.sections) },
+        { titre: "Les écritures", items: COMPTA.filter((x) => !x.sections) }
+      ].map((g) => ({ titre: g.titre, items: g.items.map((x) => ({ href: `#/comptabilite/${x.id}`, titre: x.titre, actif: x.id === m.id })) })),
       titre: m.titre,
       chapeau: k === 0 ? `<p class="lat-chapeau">${esc(m.intro)}</p>` : "",
       onglets,
@@ -1167,7 +1214,7 @@
     const s = m.sections[k];
     app.innerHTML = pageLaterale({
       avant: navMatieres(onglet),
-      groupes: c.parties.map((x) => ({ titre: c.parties.length > 1 ? x.titre : "", items: x.modules.map((y) => ({ href: `#/${onglet}/${y.id}`, titre: y.titre, actif: y.id === m.id })) })),
+      groupes: c.parties.map((x) => ({ titre: x.titre, items: x.modules.map((y) => ({ href: `#/${onglet}/${y.id}`, titre: y.titre, actif: y.id === m.id })) })),
       note: c.maj ? c.maj : "",
       titre: m.titre,
       chapeau: k === 0 ? `<p class="lat-chapeau">${esc(m.intro)}</p>` : "",
@@ -1396,7 +1443,7 @@
   let pagePrecedente = null;
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
-    const page = parts[0] === "doc" ? "doc/" + parts[1] : parts[0] === "pcg" ? "pcg" : parts.join("/");
+    const page = parts[0] === "doc" ? "doc/" + parts[1] + "/" + partieDoc(parts[2]) : parts[0] === "pcg" ? "pcg" : parts.join("/");
     if (page !== pagePrecedente) window.scrollTo(0, 0);
     pagePrecedente = page;
     let section = "cours";
@@ -1462,7 +1509,7 @@
     }
     if (e.key !== "Escape" || !currentDoc || location.hash.split("/").length <= 3) return;
     if (panelFull) { panelFull = false; applyPanelFull(document.getElementById("panel"), true); }
-    else location.hash = `#/doc/${currentDoc}`;
+    else location.hash = `#/doc/${currentDoc}/document`;
   });
 
   window.addEventListener("hashchange", route);

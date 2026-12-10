@@ -38,8 +38,6 @@
   --c-rcharge: #c98a63;
   --c-produit: #5fd69a;
   --c-rproduit: #4fae80;
-  /* Parties d'un module de cours */
-  --c-partie: #f2c94c;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --topbar-h: 56px;
@@ -78,6 +76,9 @@ button { font: inherit; color: inherit; }
 }
 .nav a:hover { color: var(--text); }
 .nav a.is-active { color: var(--text); border-bottom-color: var(--text); }
+/* Sur téléphone, la marque devient le premier lien du menu */
+.nav .nav-accueil { display: none; font-weight: 700; color: var(--text); letter-spacing: .04em; }
+@media (max-width: 860px) { .nav .nav-accueil { display: flex; } }
 
 .container { max-width: 960px; margin: 0 auto; padding: 0 32px; }
 
@@ -828,7 +829,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .lat-grille { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; margin-top: 36px; }
 .lat-side {
   position: sticky; top: calc(var(--topbar-h) + 24px); align-self: start;
-  max-height: calc(100vh - var(--topbar-h) - 48px); overflow-y: auto; scrollbar-width: thin;
+  max-height: calc(100vh - var(--topbar-h) - 130px); overflow-y: auto; scrollbar-width: thin;
 }
 .lat-groupe + .lat-groupe { margin-top: 22px; }
 .lat-groupe-titre { font-size: 15px; color: var(--muted); padding: 0 12px 8px; }
@@ -843,14 +844,15 @@ a.btn { display: inline-block; text-decoration: none; }
 .lat-contenu { min-width: 0; max-width: 800px; }
 .lat-h1 { font-size: 34px; line-height: 1.2; letter-spacing: -.01em; }
 .lat-chapeau { margin-top: 12px; font-size: 18px; color: var(--text-2); max-width: 70ch; }
-/* Parties du module : des boutons dans une couleur propre, la partie ouverte est pleine */
-.lat-onglets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
-.lat-onglets a {
-  padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 6px;
-  font-size: 15.5px; line-height: 1.35; color: var(--c-partie); text-decoration: none;
+/* Parties du module : une liste déroulante */
+.lat-partie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.lat-partie label { font-size: 16px; color: var(--muted); }
+.lat-partie select {
+  flex: 0 1 460px; min-width: 0; max-width: 100%; padding: 10px 12px; font-size: 17px; color: var(--text); cursor: pointer;
+  background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 6px;
 }
-.lat-onglets a:hover { border-color: var(--c-partie); }
-.lat-onglets a.is-active { background: var(--c-partie); border-color: var(--c-partie); color: var(--bg); }
+.lat-partie select:hover, .lat-partie select:focus { border-color: var(--text); outline: none; }
+.doc-postes .formula { display: block; margin-top: 10px; }
 .lat-corps { margin-top: 28px; }
 .lat-corps > .cpt-section:first-child, .lat-corps > .cpt-ecriture:first-child { margin-top: 0; padding-top: 0; }
 .lat-corps > .legende { margin-top: 32px; }
@@ -901,3 +903,53 @@ a.btn { display: inline-block; text-decoration: none; }
   }
   .lat-doc .panel.is-open { display: block; }
 }
+
+/* ---------- Assistant G.O.A.T (robot en bas à gauche) ---------- */
+.bot-avatar {
+  position: fixed; left: 18px; bottom: 16px; z-index: 45; width: 76px; height: 76px; padding: 0;
+  border: 0; background: transparent; cursor: pointer;
+}
+.bot-avatar img { display: block; width: 100%; height: 100%; }
+.bot-avatar:hover img { transform: translateY(-2px); }
+.bot-panel {
+  position: fixed; left: 18px; bottom: 102px; z-index: 46; width: 390px; max-width: calc(100vw - 36px);
+  height: min(560px, calc(100vh - var(--topbar-h) - 130px)); display: flex; flex-direction: column;
+  background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.bot-panel[hidden] { display: none; }
+.bot-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--line); }
+.bot-head img { flex: none; }
+.bot-head p { flex: 1; font-weight: 700; }
+.bot-messages { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px; }
+.bot-msg { font-size: 15.5px; line-height: 1.55; color: var(--text-2); }
+.bot-msg + .bot-msg { margin-top: 14px; }
+.bot-msg p + p, .bot-msg p + ul, .bot-msg ul + p { margin-top: 8px; }
+.bot-msg-moi { margin-left: 48px; padding: 8px 12px; background: var(--selected); border-radius: 8px; color: var(--text); }
+.bot-msg-bot { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.bot-type { font-size: 14px; color: var(--muted); }
+.bot-titre { color: var(--text); font-weight: 700; font-size: 16.5px; }
+.bot-msg .formula { font-size: 14px; padding: 8px 10px; }
+.bot-voir { color: var(--muted); font-size: 14.5px; }
+.bot-liens, .bot-exemples { list-style: none; margin: 4px 0 0; padding: 0; }
+.bot-liens li { padding: 3px 0; }
+.bot-liens span { color: var(--muted); font-size: 13.5px; }
+.bot-exemples li + li { margin-top: 6px; }
+.bot-exemples button {
+  width: 100%; text-align: left; padding: 8px 10px; font-size: 15px; color: var(--accent); cursor: pointer;
+  background: transparent; border: 1px solid var(--line-strong); border-radius: 6px;
+}
+.bot-exemples button:hover { border-color: var(--text); color: var(--text); }
+.bot-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.bot-form input {
+  flex: 1; min-width: 0; padding: 9px 12px; font-size: 16px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; outline: none;
+}
+.bot-form input:focus { border-color: var(--text); }
+@media (max-width: 600px) {
+  .bot-avatar { left: 10px; bottom: 10px; width: 60px; height: 60px; }
+  main { padding-bottom: 80px; }
+  .bot-panel { left: 8px; right: 8px; bottom: 78px; width: auto; max-width: none; height: calc(100vh - var(--topbar-h) - 96px); }
+}
+/* Une fiche ouverte en plein écran passe devant le robot */
+@media (max-width: 900px) { body.panel-ouvert .bot-avatar, body.panel-ouvert .bot-panel { display: none; } }
+body.panel-full .bot-avatar { display: none; }

@@ -78,8 +78,14 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
 ## Contenu
 - Menu : Cours, Exercices, Jeu, Formules, PCG, Compte. L’onglet Cours regroupe les quatre matières
   (Comptabilité, Finance d’entreprise, Droit, Management), toutes construites de la même façon :
-  modules (ou documents) listés à gauche, titre, chapeau, puis les parties du module en boutons
-  dorés, une partie affichée à la fois. En Finance d’entreprise, la fiche d’un poste s’ouvre à droite.
+  modules (ou documents) listés à gauche et groupés en blocs, titre, chapeau, puis une liste
+  déroulante « Partie » qui affiche une partie à la fois, et le lien « Partie suivante ».
+  En Finance d’entreprise, chaque document a trois parties : Présentation, Le document (la fiche
+  d’un poste s’ouvre à droite) et Les postes du document.
+- Sur téléphone, « G.O.A.T » en tête du menu horizontal ramène à l’accueil.
+- Assistant (robot en bas à gauche, `js/assistant.js`) : il cherche dans le contenu du site
+  (postes, formules, documents, écritures, cours, exercices, comptes du PCG) et répond avec un
+  extrait et un lien. Tout se passe dans le navigateur : aucune question n’est envoyée ailleurs.
 - Accueil : recherche dans tout le site (postes, comptes du PCG, écritures, cours de droit et de
   management) et accès aux rubriques.
 - Police : Inter en graisse 600 pour tout le texte, 700 pour l’emphase.
