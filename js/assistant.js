@@ -42,13 +42,14 @@
     (m.notions || []).forEach(([t, d]) => ajouter("Notion de comptabilité", t, d, "#/comptabilite/" + m.id));
     (m.ecritures || []).forEach((e, i) => ajouter("Écriture comptable", e.titre, [e.quand, e.exemple && e.exemple.commentaire].filter(Boolean).join(" "), `#/comptabilite/${m.id}/${i + 1}`));
   });
-  // Droit et management
+  // Cours : droit, management, contrôle de gestion
   Object.entries(window.COURS || {}).forEach(([o, c]) => c.parties.forEach((p) => p.modules.forEach((m) => {
     ajouter("Cours : " + c.titre, m.titre, m.intro, `#/${o}/${m.id}`);
     m.sections.forEach((s, i) => ajouter(c.titre + ", " + m.titre, s.titre, texteBlocs(s.blocs), `#/${o}/${m.id}/${i + 1}`));
   })));
   // Exercices
   Object.entries(window.EXERCICES_THEMES || {}).forEach(([k, t]) => t.series.forEach((x) => ajouter("Exercices : " + t.titre, x.titre, x.intro, `#/exercices/${k}/${x.id}`)));
+  if (window.Controle) window.Controle.methodes.forEach((m) => ajouter("Exercices : Contrôle de gestion", m.titre, m.intro + " " + m.exercices.map((x) => x.entreprise).join(", "), `#/exercices/controle/${m.id}`));
   // Plan comptable général
   const PCG = (window.PCG && window.PCG.comptes) || [];
   PCG.forEach(([n, nom]) => ajouter("Compte du PCG", n + " " + nom, "", "#/pcg/" + n, { compte: n, nomCompte: nom }));

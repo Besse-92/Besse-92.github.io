@@ -76,8 +76,8 @@ La bibliothèque `js/vendor/supabase-2.119.2.js` (licence MIT) est hébergée su
 l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `eval`, ni code dynamique.
 
 ## Contenu
-- Menu : Cours, Exercices, Jeu, Formules, PCG, Compte. L’onglet Cours regroupe les quatre matières
-  (Comptabilité, Finance d’entreprise, Droit, Management), toutes construites de la même façon :
+- Menu : Cours, Exercices, Jeu, Formules, PCG, Compte. L’onglet Cours regroupe les cinq matières
+  (Comptabilité, Finance d’entreprise, Droit, Management, Contrôle de gestion), toutes construites de la même façon :
   modules (ou documents) listés à gauche et rangés en groupes repliables (un clic sur le titre
   du groupe ouvre ou ferme sa liste, sans changer de page ; tous les groupes sont ouverts à
   l’arrivée), titre, chapeau, puis une liste
@@ -96,10 +96,15 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
   trésorerie, tableau de financement, tableau des immobilisations, projet d’investissement (VAN/TRI),
   tableau d’emprunt (avec simulateur : modalité, montant, taux, durée, périodicité), ratios.
 - 149 postes : définition, calcul, application chiffrée, objectif, comptes du PCG, relations.
-- Onglet Exercices, en trois thèmes. Droit et Management : séries de questions à choix multiples
-  corrigées dès la réponse, avec explication, meilleur score enregistré, et cas pratiques dont les
-  corrigés s’affichent avec le bouton CORRECTION. Finance et comptabilité : les mêmes séries sur
-  les écritures et l’analyse financière, plus les énoncés sur les documents décrits ci-dessous.
+- Onglet Exercices, en cinq thèmes, comme les cours. Comptabilité, Droit et Management : séries de
+  questions à choix multiples corrigées dès la réponse, avec explication, meilleur score enregistré,
+  et cas pratiques dont les corrigés s’affichent avec le bouton CORRECTION. Finance d’entreprise :
+  une série sur l’analyse financière, plus les énoncés sur les documents décrits ci-dessous.
+- Contrôle de gestion : un cours (comptabilité de gestion, coûts complets, centres d’analyse,
+  méthode ABC) et trois exercices chiffrés par méthode (`js/data/controle-exercices.js`), dont la
+  correction est calculée par `js/controle.js`. Export Excel au choix : trames guidées (un onglet
+  par tableau, avec son nom et ses lignes, cases bleues à compléter), mode examen (l’énoncé et une
+  feuille de copie vierge) ou corrigé complet.
 - Exercices chiffrés sur les documents (10 entreprises) : « Exercice par document », où l’on choisit
   le document dans une liste déroulante, et « Exercice de synthèse », qui porte sur tous les
   documents d’une même entreprise. Correction calculée automatiquement, affichée avec le bouton

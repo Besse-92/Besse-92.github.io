@@ -120,13 +120,14 @@
     { id: "comptabilite", titre: "Comptabilité", href: "#/comptabilite" },
     { id: "documents", titre: "Finance d’entreprise", href: "#/documents" },
     { id: "droit", titre: "Droit", href: "#/droit" },
-    { id: "management", titre: "Management", href: "#/management" }
+    { id: "management", titre: "Management", href: "#/management" },
+    { id: "controle", titre: "Contrôle de gestion", href: "#/controle" }
   ];
 
   function renderAccueil() {
     currentDoc = null;
     const parcours = [
-      ["#/cours", "Cours", "Comptabilité, finance d’entreprise, droit et management."],
+      ["#/cours", "Cours", "Comptabilité, finance d’entreprise, droit, management et contrôle de gestion."],
       ["#/exercices", "Exercices", "Questions corrigées, cas pratiques et énoncés à exporter vers Excel."],
       ["#/jeu", "Jeu de gestion", "Créez votre entreprise et dirigez-la pendant un an."],
       ["#/formules", "Formules", `Les ${FORMULES_ALL.length} formules de la finance d’entreprise, classées par thème.`],
@@ -1236,6 +1237,7 @@
     if (id === "documents") return `Les ${DOCS.length} documents financiers, du bilan au tableau de financement, expliqués poste par poste.`;
     if (id === "droit") return `Droit des sociétés et droit du travail, en ${coursModules("droit").length} modules.`;
     if (id === "management") return `Les grandes théories puis le management au quotidien, en ${coursModules("management").length} modules.`;
+    if (id === "controle") return "La comptabilité de gestion, puis le calcul des coûts : coûts complets, centres d’analyse et méthode ABC.";
     return "";
   }
 
@@ -1274,10 +1276,12 @@
           <h1>Exercices</h1>
         </header>
         <nav class="doc-nav cours-parties" aria-label="Thèmes des exercices">
-          ${Object.entries(THEMES).map(([k, x]) => `<a href="#/exercices/${k}" class="${k === theme ? "is-active" : ""}">${esc(x.titre)}</a>`).join("")}
+          ${Object.entries(THEMES).map(([k, x]) => [k, x.titre]).concat(window.Controle ? [["controle", "Contrôle de gestion"]] : [])
+            .map(([k, titre]) => `<a href="#/exercices/${k}" class="${k === theme ? "is-active" : ""}">${esc(titre)}</a>`).join("")}
         </nav>
-        <nav class="doc-nav cpt-nav cours-nav" aria-label="Séries : ${esc(t ? t.titre : "")}">
+        <nav class="doc-nav cpt-nav cours-nav" aria-label="Séries : ${esc(t ? t.titre : theme === "controle" ? "Contrôle de gestion" : "")}">
           ${theme === "finance" ? `<a href="#/exercices/finance/document" class="${serieId === "document" ? "is-active" : ""}">Exercice par document</a><a href="#/exercices/finance/synthese" class="${serieId === "synthese" ? "is-active" : ""}">Exercice de synthèse</a>` : ""}
+          ${theme === "controle" && window.Controle ? window.Controle.methodes.map((x) => `<a href="#/exercices/controle/${x.id}" class="${x.id === serieId ? "is-active" : ""}">${esc(x.titre)}</a>`).join("") : ""}
           ${t ? t.series.map((x) => `<a href="#/exercices/${theme}/${x.id}" class="${x.id === serieId ? "is-active" : ""}">${esc(x.titre)}</a>`).join("") : ""}
         </nav>`;
   }
@@ -1367,8 +1371,54 @@
   }
 
   // Énoncés chiffrés : un document choisi dans la liste, ou tous les documents (synthèse)
+  /* Contrôle de gestion : trois exercices par méthode, trames Excel guidées ou en mode examen */
+  let cgMode = "guide";
+  function renderControle(methodeId, numero) {
+    currentDoc = null;
+    const C = window.Controle;
+    const m = C.methodes.find((x) => x.id === methodeId) || C.methodes[0];
+    let k = parseInt(numero, 10) - 1;
+    if (!(k >= 0 && k < m.exercices.length)) k = 0;
+    const ex = m.exercices[k];
+    app.innerHTML = `
+      <div class="container">
+        ${navExercices("controle", m.id)}
+        <div class="x-choice">
+          <p class="cpt-p ex-intro">${esc(m.intro)}</p>
+          <label class="x-select"><span>Exercice</span>
+            <select id="cg-ex">${m.exercices.map((x, i) => `<option value="${i + 1}" ${i === k ? "selected" : ""}>Exercice ${i + 1} : ${esc(x.entreprise)}</option>`).join("")}</select>
+          </label>
+          <div class="x-actions">
+            <button type="button" class="btn" id="cg-export">Exporter vers Excel</button>
+          </div>
+          <div class="x-radios" role="radiogroup" aria-label="Forme des trames Excel">
+            <label><input type="radio" name="cg-mode" value="guide" ${cgMode === "guide" ? "checked" : ""}> Trames guidées, avec le nom des tableaux</label>
+            <label><input type="radio" name="cg-mode" value="examen" ${cgMode === "examen" ? "checked" : ""}> Mode examen, sans indication</label>
+            <label><input type="radio" name="cg-mode" value="corrige" ${cgMode === "corrige" ? "checked" : ""}> Corrigé complet</label>
+          </div>
+          <p class="x-export-note" id="x-export-note" aria-live="polite"></p>
+        </div>
+        <article id="x-enonce" class="x-enonce cpt-section">${C.enonceHTML(m.id, ex, k + 1)}</article>
+        <section id="x-correction" class="x-correction"><h2>Correction</h2>${C.correctionHTML(m.id, ex)}</section>
+        <div class="footer-space"></div>
+      </div>`;
+    document.getElementById("cg-ex").addEventListener("change", (e) => {
+      showCorrection = false;
+      location.hash = `#/exercices/controle/${m.id}/${e.target.value}`;
+    });
+    app.querySelectorAll('input[name="cg-mode"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) cgMode = r.value; }));
+    document.getElementById("cg-export").addEventListener("click", () => {
+      const nom = C.exporter(m.id, ex, k + 1, cgMode);
+      document.getElementById("x-export-note").textContent = `Fichier téléchargé : ${nom}.`;
+    });
+    centrerNavActives();
+    window.scrollTo(0, 0);
+    return `${m.titre} : exercice ${k + 1}`;
+  }
+
   function renderExercices(theme, serieId, docId) {
     currentDoc = null;
+    if (theme === "controle" && window.Controle) return renderControle(serieId, docId);
     if (!THEMES[theme]) theme = "finance";
     const serie = THEMES[theme].series.find((x) => x.id === serieId) || (theme !== "finance" ? THEMES[theme].series[0] : null);
     if (serie) { renderSerie(theme, serie); return serie.titre; }

@@ -403,6 +403,12 @@ mark { background: var(--selected); color: var(--text); }
 .cpt-table.is-num td:not(:first-child) { text-align: right; font-family: var(--mono); white-space: nowrap; }
 .cpt-table.is-num th:not(:first-child) { text-align: right; }
 .cpt-table .is-total td { font-weight: 700; border-top: 1px solid var(--text); }
+/* Contrôle de gestion : montants alignés à droite */
+.cg-table td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.cg-table th { white-space: normal; min-width: 90px; }
+.x-enonce .cpt-h { margin-top: 28px; }
+.cg-questions { margin: 8px 0 0; padding-left: 1.4em; }
+.cg-questions li { margin-top: 8px; color: var(--text-2); }
 
 /* Comptes en T */
 .cpt-t-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 32px 40px; margin-top: 18px; }
@@ -958,3 +964,11 @@ body.bot-ouvert .bot-bulle { display: none; }
 body.panel-ouvert .bot-avatar, body.panel-ouvert .bot-bulle { display: none; }
 @media (max-width: 900px) { body.panel-ouvert .bot-panel { display: none; } }
 body.panel-full .bot-avatar { display: none; }
+/* Quand le bouton EXEMPLE ou CORRECTION est affiché en bas à droite, le robot passe au-dessus */
+body:has(.example-toggle:not([hidden])) .bot-avatar { bottom: 82px; }
+body:has(.example-toggle:not([hidden])) .bot-bulle { bottom: 124px; }
+body:has(.example-toggle:not([hidden])) .bot-panel { bottom: 168px; height: min(520px, calc(100vh - var(--topbar-h) - 190px)); }
+@media (max-width: 600px) {
+  body:has(.example-toggle:not([hidden])) .bot-avatar { bottom: 62px; }
+  body:has(.example-toggle:not([hidden])) .bot-panel { bottom: 130px; height: calc(100vh - var(--topbar-h) - 146px); }
+}

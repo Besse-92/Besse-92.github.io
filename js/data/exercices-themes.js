@@ -6,9 +6,9 @@
    cas : { titre, enonce: [paragraphes], questions: [[question, corrigé]] }
    ========================================================================== */
 window.EXERCICES_THEMES = {
-  finance: {
-    titre: "Finance et comptabilité",
-    intro: "Des énoncés chiffrés sur les documents financiers, générés pour l’entreprise de votre choix, et des séries de questions sur les écritures et l’analyse financière.",
+  comptabilite: {
+    titre: "Comptabilité",
+    intro: "Des questions corrigées une à une sur les écritures courantes : achats, ventes, TVA, immobilisations, paie et fin d’exercice.",
     series: [
       {
         id: "ecritures",
@@ -50,7 +50,14 @@ window.EXERCICES_THEMES = {
             c: ["Elle verse 2 500 € à l’État", "Elle verse 9 000 € à l’État", "Elle obtient un crédit de TVA de 2 500 €", "Elle verse 15 500 € à l’État"], r: 0,
             e: "La TVA à décaisser est la différence entre la TVA collectée et la TVA déductible : 9 000 − 6 500 = 2 500 €, inscrite au compte 44551 avant paiement. Si la TVA déductible était plus forte, l’entreprise aurait un crédit de TVA." }
         ]
-      },
+      }
+    ]
+  },
+
+  finance: {
+    titre: "Finance d’entreprise",
+    intro: "Des énoncés chiffrés sur les documents financiers, générés pour l’entreprise de votre choix, et des questions sur l’analyse financière.",
+    series: [
       {
         id: "analyse",
         titre: "Analyser les documents financiers",

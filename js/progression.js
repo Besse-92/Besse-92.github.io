@@ -16,7 +16,13 @@
   }
   const cle = (onglet, id) => onglet + "/" + id;
   function lireScores() {
-    try { const t = localStorage.getItem(CLE_SCORES); const v = t ? JSON.parse(t) : {}; return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+    try {
+      const t = localStorage.getItem(CLE_SCORES); const v = t ? JSON.parse(t) : {};
+      if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+      // La série sur les écritures est passée du thème Finance au thème Comptabilité
+      if (v["finance/ecritures"] && !v["comptabilite/ecritures"]) v["comptabilite/ecritures"] = v["finance/ecritures"];
+      return v;
+    }
     catch (e) { return {}; }
   }
   window.Progression = {
