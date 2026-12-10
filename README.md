@@ -79,7 +79,8 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
 - Menu : Cours, Exercices, Jeu, Formules, PCG, Compte. L’onglet Cours regroupe les quatre matières
   (Comptabilité, Finance d’entreprise, Droit, Management), toutes construites de la même façon :
   modules (ou documents) listés à gauche et rangés en groupes repliables (un clic sur le titre
-  du groupe ouvre ou ferme sa liste, sans changer de page), titre, chapeau, puis une liste
+  du groupe ouvre ou ferme sa liste, sans changer de page ; tous les groupes sont ouverts à
+  l’arrivée), titre, chapeau, puis une liste
   déroulante « Partie » qui affiche une partie à la fois, et le lien « Partie suivante ».
   En Finance d’entreprise, chaque document a trois parties : Présentation, Le document (la fiche
   d’un poste s’ouvre à droite) et Les postes du document.

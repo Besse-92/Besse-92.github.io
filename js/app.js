@@ -1079,8 +1079,8 @@
   }
 
   // groupes : [{ titre, items: [{ href, titre, actif }] }] ; onglets : [{ href, titre, actif }]
-  // Groupes de la liste de gauche ouverts par l'utilisateur : ils le restent d'une page à l'autre
-  const groupesOuverts = new Set();
+  // Les groupes de la liste de gauche sont ouverts d'office ; ceux que l'utilisateur ferme le restent d'une page à l'autre
+  const groupesFermes = new Set();
   function pageLaterale({ classe = "", avant = "", groupes, titre, chapeau = "", onglets = [], contenu, pied = "", note = "", apres = "" }) {
     return `
       <div class="container lat-page ${classe}">
@@ -1091,7 +1091,7 @@
               const liste = `<ul>${g.items.map((i) => `<li><a href="${i.href}" class="${i.actif ? "is-active" : ""}"${i.actif ? ' aria-current="page"' : ""}>${esc(i.titre)}</a></li>`).join("")}</ul>`;
               if (!g.titre) return `<div class="lat-groupe">${liste}</div>`;
               // Chaque groupe est une liste déroulante : le titre l'ouvre ou la ferme, sans changer de page
-              const ouvert = g.items.some((i) => i.actif) || groupesOuverts.has(g.titre);
+              const ouvert = g.items.some((i) => i.actif) || !groupesFermes.has(g.titre);
               return `<details class="lat-groupe" data-groupe="${esc(g.titre)}"${ouvert ? " open" : ""}>
                 <summary class="lat-groupe-titre"><span>${esc(g.titre)}</span><span class="lat-signe" aria-hidden="true"></span></summary>
                 ${liste}
@@ -1129,7 +1129,7 @@
     const choix = document.getElementById("lat-partie");
     if (choix) choix.addEventListener("change", () => { location.hash = choix.value; });
     app.querySelectorAll("details.lat-groupe").forEach((d) => d.addEventListener("toggle", () => {
-      if (d.open) groupesOuverts.add(d.dataset.groupe); else groupesOuverts.delete(d.dataset.groupe);
+      if (d.open) groupesFermes.delete(d.dataset.groupe); else groupesFermes.add(d.dataset.groupe);
     }));
     app.querySelectorAll(".matieres .is-active").forEach((a) => {
       const nav = a.parentElement;
