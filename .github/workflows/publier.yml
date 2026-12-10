@@ -56,6 +56,7 @@ jobs:
           # Numéro de version sur les scripts et la feuille de style : le navigateur
           # recharge les fichiers à chaque mise en ligne au lieu de garder l'ancienne version
           sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" _site/index.html
+          echo "${GITHUB_SHA::8}" > _site/version.txt
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

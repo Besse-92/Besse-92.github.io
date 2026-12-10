@@ -1528,3 +1528,25 @@
   window.addEventListener("hashchange", route);
   route();
 })();
+
+// Mise à jour : si une version plus récente du site est en ligne, la page se recharge une fois.
+// GitHub garde la page d'accueil en cache 10 minutes ; sans cela, on verrait l'ancienne version.
+(function () {
+  const script = [...document.scripts].find((s) => /\/js\/app\.js\?v=/.test(s.src));
+  const actuelle = script ? new URL(script.src).searchParams.get("v") : null;
+  if (!actuelle || actuelle === "dev") return;
+  function verifier() {
+    fetch("version.txt", { cache: "no-store" })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((t) => {
+        const enLigne = t.trim();
+        if (!/^[0-9a-f]{8}$/.test(enLigne) || enLigne === actuelle) return;
+        let deja = null;
+        try { deja = sessionStorage.getItem("goat-maj"); sessionStorage.setItem("goat-maj", enLigne); } catch (e) { /* stockage indisponible */ }
+        if (deja !== enLigne) location.reload();
+      })
+      .catch(() => {});
+  }
+  verifier();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verifier(); });
+})();

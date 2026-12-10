@@ -84,7 +84,7 @@ l’exige la politique de sécurité du contenu. Elle a été vérifiée : ni `e
   En Finance d’entreprise, chaque document a trois parties : Présentation, Le document (la fiche
   d’un poste s’ouvre à droite) et Les postes du document.
 - Sur téléphone, « G.O.A.T » en tête du menu horizontal ramène à l’accueil.
-- Assistant (robot en bas à gauche, `js/assistant.js`) : il cherche dans le contenu du site
+- Assistant (robot en bas à droite, `js/assistant.js`) : il cherche dans le contenu du site
   (postes, formules, documents, écritures, cours, exercices, comptes du PCG) et répond avec un
   extrait et un lien. Tout se passe dans le navigateur : aucune question n’est envoyée ailleurs.
   Sur l’accueil, au bout de 5 secondes, il bouge et affiche « Si tu as besoin d’aide, je suis là ».
